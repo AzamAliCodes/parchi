@@ -19,7 +19,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/domain/**", "src/components/**"],
-      exclude: ["src/lib/client/**", "src/lib/image/downscale.worker.ts"],
+      exclude: [
+        // Browser wiring, exercised by the Playwright suite.
+        "src/lib/client/**",
+        "src/lib/image/downscale.worker.ts",
+        "src/lib/image/downscaleImage.ts",
+        // Types only.
+        "src/domain/types.ts",
+      ],
       thresholds: {
         "src/lib/reconcile/**": { branches: 95 },
         "src/lib/pricing/**": { branches: 95 },

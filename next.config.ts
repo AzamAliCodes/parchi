@@ -18,6 +18,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingRoot: import.meta.dirname,
   serverExternalPackages: ["pino"],
   headers() {
     return Promise.resolve([{ source: "/:path*", headers: securityHeaders }]);

@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  /* Neutrals. The entire chrome is built from these. */
+  --color-ink: oklch(0.21 0.012 250);
+  --color-ink-muted: oklch(0.48 0.01 250);
+  /* Darker than the specification's 0.64, which fails 4.5:1. */
+  --color-ink-faint: oklch(0.53 0.008 250);
+  --color-rule: oklch(0.9 0.004 250);
+  --color-surface: oklch(0.99 0.002 250);
+  --color-raised: oklch(1 0 0);
+  --color-sunken: oklch(0.97 0.003 250);
+
+  /* Verification states. The only saturated colour in the product. */
+  --color-corroborated: oklch(0.48 0.11 155);
+  --color-corroborated-bg: oklch(0.96 0.03 155);
+  --color-single: oklch(0.49 0.1 75);
+  --color-single-bg: oklch(0.96 0.04 75);
+  --color-contradicted: oklch(0.5 0.17 25);
+  --color-contradicted-bg: oklch(0.96 0.04 25);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* One scale, six steps. */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--font-weight: 600;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 600;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.4375rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 500;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.25rem;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.column {
+  width: 100%;
+  max-width: 42.5rem;
+  margin-inline: auto;
+}
+
+.print-only {
+  display: none;
+}
+
+/* The one transition in the product: a status change. */
+.chip {
+  transition:
+    opacity 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+
+.drawer-overlay {
+  background: oklch(0.21 0.012 250 / 0.4);
+}
+
+.drawer[data-state="open"],
+.drawer-overlay[data-state="open"] {
+  animation: fade 120ms;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Below the small breakpoint the medicine table stacks, to reflow at 320px. */
+@media screen and (max-width: 639px) {
+  .medications thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .medications tr.fact,
+  .medications tr.differences {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

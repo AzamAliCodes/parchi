@@ -153,6 +153,7 @@ describe("the fixture corpus", () => {
     expect(record.medications.map((m) => [m.displayName, m.verification])).toEqual([
       ["Amlodipine", "contradicted"],
       ["Metformin 500 mg tablet", "corroborated"],
+      ["Atorvastatin 10 mg tablet", "corroborated"],
     ]);
   });
 
@@ -163,10 +164,10 @@ describe("the fixture corpus", () => {
 
   it("totals savings in integer paise", () => {
     expect(record.savings).toEqual({
-      matchedCount: 1,
+      matchedCount: 2,
       unmatchedCount: 1,
-      genericTotalPaise: 1250,
-      brandedEstimateTotalPaise: 2500,
+      genericTotalPaise: 2150,
+      brandedEstimateTotalPaise: 4300,
       isEstimate: true,
     });
   });

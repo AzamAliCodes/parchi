@@ -104,6 +104,7 @@ export function table(entries: PriceListEntry[]): PriceTable {
 export const testTable = table([
   entry("T1", [composition("metformin hydrochloride", 500)]),
   entry("T2", [composition("amlodipine", 5)], { mrpPaise: 700 }),
+  entry("T3", [composition("atorvastatin", 10)], { mrpPaise: 900 }),
 ]);
 
 export function run(extractions: Extraction[], prices: PriceTable = testTable) {

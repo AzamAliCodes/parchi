@@ -40,7 +40,7 @@ describe("FHIR bundle", () => {
         "Flag",
       ].includes(e.resource.resourceType),
     );
-    expect(clinical.length).toBe(2 + 1 + 2 + 3 + 1);
+    expect(clinical.length).toBe(3 + 1 + 2 + 3 + 1);
     expect(clinical.every((e) => targets.has(e.fullUrl))).toBe(true);
     expect(of("Provenance")[0]?.agent[0]?.who.display).toContain("gemini-3.8-flash");
   });
@@ -58,7 +58,7 @@ describe("FHIR bundle", () => {
     const states = [...of("AllergyIntolerance"), ...of("Condition")].map(
       (r) => r.verificationStatus.coding[0].code,
     );
-    expect(states.every((s) => s === "unconfirmed")).toBe(true);
+    expect(new Set<string>(states)).toEqual(new Set(["unconfirmed"]));
     expect(JSON.stringify(bundle)).not.toContain('"confirmed"');
   });
 

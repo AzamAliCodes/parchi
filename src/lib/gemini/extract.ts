@@ -10,6 +10,9 @@ import { hasClinicalContent, sanitise } from "./sanitise";
 export const TOTAL_TIMEOUT_MS = 45_000;
 const PRIMARY_TIMEOUT_MS = 30_000;
 
+// Gemini's audio documentation lists "audio/m4a" for the container browsers call mp4.
+const MODEL_MIME: Readonly<Record<string, string>> = { "audio/mp4": "audio/m4a" };
+
 export interface ExtractDeps {
   readonly client: GeminiClient;
   readonly models: readonly [primary: string, fallback: string];
@@ -64,7 +67,7 @@ export async function extractDocument(
   input: { documentId: DocumentId; mimeType: string; bytes: Uint8Array },
 ): Promise<ExtractResult> {
   const { reply, model } = await readWithFallback(deps, {
-    mimeType: input.mimeType,
+    mimeType: MODEL_MIME[input.mimeType] ?? input.mimeType,
     bytes: input.bytes,
   });
   const { extraction, droppedBySafetyFilter } = parseReply(reply.text, input.documentId);

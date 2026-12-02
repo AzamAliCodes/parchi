@@ -1,0 +1,125 @@
+/* The printed handoff is a deliverable: black on white, one A4 page where possible. */
+@page {
+  size: A4;
+  margin: 9mm 11mm;
+}
+
+@media print {
+  html {
+    /* 10.5pt body: the 0.9375rem step then resolves to it. */
+    font-size: 11.2pt;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .no-print,
+  button:not(.record th button):not(.record li button),
+  nextjs-portal {
+    display: none !important;
+  }
+
+  .print-only {
+    display: revert;
+  }
+
+  main {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .record {
+    max-width: none;
+    gap: 0.5rem !important;
+  }
+
+  .record * {
+    color: #000 !important;
+    background: transparent !important;
+    border-color: #000 !important;
+  }
+
+  .record button {
+    text-decoration: none;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .record li,
+  .record tr {
+    break-inside: avoid;
+    padding-block: 0.125rem !important;
+  }
+
+  .record details > summary {
+    display: none;
+  }
+
+  .record .differences pre {
+    display: none;
+  }
+
+  .record h1 {
+    font-size: 1.4rem;
+    line-height: 1.3;
+  }
+
+  .record h2 {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .record section,
+  .record header,
+  .record details > div {
+    gap: 0.25rem !important;
+    padding-block: 0 !important;
+  }
+
+  .record header {
+    padding-bottom: 0.25rem !important;
+  }
+
+  .record .differences td,
+  .record .differences li {
+    padding-bottom: 0.25rem !important;
+  }
+
+  .record footer ol {
+    columns: 2;
+  }
+
+  .record .badge {
+    padding-block: 0 !important;
+  }
+
+  /* The superscript already names the source of each conflicting value. */
+  .record .differences li > p + p {
+    display: none;
+  }
+
+  .record .differences ul {
+    gap: 0.25rem;
+  }
+
+  .record .differences li {
+    padding-block: 0 !important;
+  }
+
+  /* Reference ranges share their result's line. */
+  .record li span.block {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+
+  .record table th,
+  .record table td {
+    padding-block: 0.125rem !important;
+  }
+
+  .record p {
+    line-height: 1.3;
+  }
+}

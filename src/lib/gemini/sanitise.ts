@@ -17,7 +17,7 @@ export function normaliseComposition(c: Composition | null): Composition | null 
   return ingredient.length < 2 ? null : { ...c, ingredient };
 }
 
-const present = <T extends { citation: { snippet: string } }>(item: T) =>
+const present = (item: { citation: { snippet: string } }) =>
   item.citation.snippet.trim().length > 0;
 
 function assertNotDegenerate(snippets: readonly string[]): void {

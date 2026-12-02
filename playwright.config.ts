@@ -13,5 +13,7 @@ export default defineConfig({
     command: `npx next start -p ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
+    // No key: the setup view is tested against the real route.
+    env: { GEMINI_API_KEY: "" },
   },
 });

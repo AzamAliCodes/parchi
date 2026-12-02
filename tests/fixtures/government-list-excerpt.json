@@ -1,0 +1,36 @@
+{
+  "source": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc202626781701.pdf",
+  "note": "Excerpt: drug code, generic name, unit size. The annexure lists no prices.",
+  "rows": [
+    [
+      "145",
+      "Metformin Hydrochloride Tablets IP 500mg",
+      "10's"
+    ],
+    [
+      "264",
+      "Amlodipine Tablets IP 5mg",
+      "10's"
+    ],
+    [
+      "266",
+      "Atorvastatin Tablets IP 10mg",
+      "10's"
+    ],
+    [
+      "267",
+      "Atorvastatin Tablets IP 20mg",
+      "10's"
+    ],
+    [
+      "372",
+      "Metformin Hydrochloride Prolonged release Tablets IP 500 mg",
+      "10's"
+    ],
+    [
+      "2050",
+      "Amlodipine Tablet IP 10mg",
+      "10's"
+    ]
+  ]
+}

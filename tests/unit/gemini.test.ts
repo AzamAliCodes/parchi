@@ -121,6 +121,13 @@ describe("extractDocument", () => {
     expect(seen).toHaveLength(1);
   });
 
+  it("names mp4 audio the way the model documents it", async () => {
+    const { client, seen } = fake(good, good);
+    await extractDocument({ client, models }, { ...input, mimeType: "audio/mp4" });
+    await extractDocument({ client, models }, { ...input, mimeType: "audio/webm" });
+    expect(seen.map((r) => r.mimeType)).toEqual(["audio/m4a", "audio/webm"]);
+  });
+
   it("retries once on the fallback model", async () => {
     const { client } = fake(new Error("busy"), good);
     const onFallback = vi.fn();

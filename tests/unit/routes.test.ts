@@ -47,7 +47,7 @@ interface Fields {
 
 function upload(fields: Fields = {}): Request {
   const form = new FormData();
-  const bytes = fields.bytes ?? JPEG;
+  const bytes = new Uint8Array(fields.bytes ?? JPEG);
   form.set("file", new File([bytes], "a.jpg", { type: fields.type ?? "image/jpeg" }));
   form.set("documentId", fields.documentId ?? docId(1));
   form.set("kind", fields.kind ?? "image");
