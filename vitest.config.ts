@@ -1,0 +1,34 @@
+import path from "node:path";
+
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+const root = import.meta.dirname;
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(root, "src"),
+      "server-only": path.resolve(root, "tests/setup/serverOnly.ts"),
+    },
+  },
+  test: {
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
+    setupFiles: ["tests/setup/noNetwork.ts"],
+    coverage: {
+      provider: "v8",
+      include: ["src/lib/**", "src/domain/**", "src/components/**"],
+      exclude: ["src/lib/client/**", "src/lib/image/downscale.worker.ts"],
+      thresholds: {
+        "src/lib/reconcile/**": { branches: 95 },
+        "src/lib/pricing/**": { branches: 95 },
+        "src/lib/fhir/**": { branches: 95 },
+        "src/lib/safety/**": { branches: 95 },
+        "src/domain/**": { lines: 90 },
+        "src/lib/http/**": { lines: 85 },
+        "src/components/**": { lines: 70 },
+      },
+    },
+  },
+});

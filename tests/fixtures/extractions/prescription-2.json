@@ -1,0 +1,46 @@
+{
+  "documentId": "01JE0000000000000000000002",
+  "documentType": "prescription",
+  "patientHints": {
+    "name": "Ramesh Kumar",
+    "ageText": "62 yrs",
+    "sex": "male"
+  },
+  "medications": [
+    {
+      "brandNameAsWritten": "Glycomet 500",
+      "proposedComposition": {
+        "ingredient": "metformin",
+        "strengthValue": 500,
+        "strengthUnit": "mg",
+        "form": "tablet"
+      },
+      "frequencyAsWritten": "1-0-1",
+      "durationAsWritten": null,
+      "citation": {
+        "documentId": "01JE0000000000000000000002",
+        "snippet": "Tab Glycomet 500  1-0-1"
+      }
+    },
+    {
+      "brandNameAsWritten": "Amlong 10",
+      "proposedComposition": {
+        "ingredient": "amlodipine",
+        "strengthValue": 10,
+        "strengthUnit": "mg",
+        "form": "tablet"
+      },
+      "frequencyAsWritten": "1-0-0",
+      "durationAsWritten": null,
+      "citation": {
+        "documentId": "01JE0000000000000000000002",
+        "snippet": "Tab Amlong 10  1-0-0"
+      }
+    }
+  ],
+  "conditions": [],
+  "allergies": [],
+  "labResults": [],
+  "documentDate": "2026-11-11",
+  "legibilityNote": null
+}

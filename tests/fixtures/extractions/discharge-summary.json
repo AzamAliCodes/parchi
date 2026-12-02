@@ -1,0 +1,33 @@
+{
+  "documentId": "01JE0000000000000000000004",
+  "documentType": "discharge_summary",
+  "patientHints": {
+    "name": "Ramesh Kumar",
+    "ageText": "62 yrs",
+    "sex": "male"
+  },
+  "medications": [],
+  "conditions": [
+    {
+      "text": "Type 2 Diabetes Mellitus",
+      "citation": {
+        "documentId": "01JE0000000000000000000004",
+        "snippet": "Diagnosis: Type 2 Diabetes Mellitus",
+        "locator": "1"
+      }
+    }
+  ],
+  "allergies": [
+    {
+      "text": "Penicillin",
+      "citation": {
+        "documentId": "01JE0000000000000000000004",
+        "snippet": "Allergies: Penicillin (rash)",
+        "locator": "1"
+      }
+    }
+  ],
+  "labResults": [],
+  "documentDate": "2026-08-14",
+  "legibilityNote": "The follow-up line is obscured by a stain."
+}

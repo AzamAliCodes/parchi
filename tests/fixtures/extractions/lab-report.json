@@ -1,0 +1,49 @@
+{
+  "documentId": "01JE0000000000000000000003",
+  "documentType": "lab_report",
+  "patientHints": {
+    "name": "Ramesh Kumar",
+    "ageText": "62 yrs",
+    "sex": "male"
+  },
+  "medications": [],
+  "conditions": [],
+  "allergies": [],
+  "labResults": [
+    {
+      "analyte": "HbA1c",
+      "valueAsWritten": "7.8",
+      "unitAsWritten": "%",
+      "referenceRangeAsWritten": "4.0 - 5.6",
+      "citation": {
+        "documentId": "01JE0000000000000000000003",
+        "snippet": "HbA1c  7.8  %  4.0 - 5.6",
+        "locator": "1"
+      }
+    },
+    {
+      "analyte": "Fasting Plasma Glucose",
+      "valueAsWritten": "148",
+      "unitAsWritten": "mg/dL",
+      "referenceRangeAsWritten": "70 - 100",
+      "citation": {
+        "documentId": "01JE0000000000000000000003",
+        "snippet": "Fasting Plasma Glucose  148  mg/dL  70 - 100",
+        "locator": "1"
+      }
+    },
+    {
+      "analyte": "Serum Creatinine",
+      "valueAsWritten": "1.1",
+      "unitAsWritten": "mg/dL",
+      "referenceRangeAsWritten": "0.7 - 1.3",
+      "citation": {
+        "documentId": "01JE0000000000000000000003",
+        "snippet": "Serum Creatinine  1.1  mg/dL  0.7 - 1.3",
+        "locator": "1"
+      }
+    }
+  ],
+  "documentDate": "2026-11-09",
+  "legibilityNote": null
+}
