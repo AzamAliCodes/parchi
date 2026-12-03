@@ -22,6 +22,17 @@ function recorded(sample: Sample, documentId: string): string {
   return raw.replaceAll(original, documentId);
 }
 
+/** The same document with one byte appended: a user's own file, not a shipped sample. */
+export function altered(file: string) {
+  const mimeType = file.endsWith(".pdf")
+    ? "application/pdf"
+    : file.endsWith(".webm")
+      ? "audio/webm"
+      : "image/jpeg";
+  const buffer = Buffer.concat([readFileSync(documentPath(file)), Buffer.from("\n")]);
+  return { name: file, mimeType, buffer };
+}
+
 export interface Upload {
   readonly filename: string;
   readonly documentId: string;

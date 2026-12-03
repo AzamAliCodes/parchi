@@ -174,7 +174,7 @@ describe("the fixture corpus", () => {
 
   it("reports the illegible region by filename", () => {
     expect(record.openQuestions).toContain(
-      "Part of document-4.jpg could not be read: The follow-up line is obscured by a stain.",
+      "Part of document-4.jpg could not be read: Follow-up text obscured by black redaction bar",
     );
   });
 });

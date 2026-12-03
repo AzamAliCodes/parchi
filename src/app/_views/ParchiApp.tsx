@@ -42,6 +42,7 @@ export function ParchiApp() {
   const limited = state.documents.some((d) => waitFor(d) > 0);
   const empty = state.documents.length === 0;
   const readable = state.documents.some((d) => d.source.status.phase !== "unreadable");
+  const adding = state.preparing > 0;
   const build = () => void session.build();
 
   if (state.needsKey) {
@@ -87,7 +88,7 @@ export function ParchiApp() {
                 key={d.source.id}
                 document={d.source}
                 retryInSeconds={waitFor(d)}
-                busy={state.building}
+                busy={state.building || adding}
                 onRemove={() => {
                   session.remove(d.source.id);
                 }}
@@ -106,7 +107,7 @@ export function ParchiApp() {
         {empty || state.result ? null : (
           <Button
             variant="primary"
-            disabled={state.building || limited || !readable}
+            disabled={state.building || adding || limited || !readable}
             onClick={build}
           >
             Build record
@@ -123,7 +124,7 @@ export function ParchiApp() {
           result={state.result}
           documents={state.documents}
           isSample={state.isSample}
-          busy={state.building || limited}
+          busy={state.building || adding || limited}
           onRetry={build}
         />
       ) : null}

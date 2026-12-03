@@ -10,6 +10,8 @@ export interface SessionDocument {
   readonly retryAt?: number | undefined;
   readonly model?: string | undefined;
   readonly truncatedPages: number;
+  /** True when the reading was prepared in advance, not read live. */
+  readonly stored: boolean;
 }
 
 export interface RecordResult {
@@ -21,6 +23,8 @@ export interface RecordResult {
 export interface SessionState {
   readonly documents: readonly SessionDocument[];
   readonly notices: readonly string[];
+  /** Files accepted from the user and not yet added. A record must wait for them. */
+  readonly preparing: number;
   readonly building: boolean;
   readonly result: RecordResult | null;
   readonly buildError: AppErrorCode | null;
@@ -31,6 +35,7 @@ export interface SessionState {
 export const initialState: SessionState = {
   documents: [],
   notices: [],
+  preparing: 0,
   building: false,
   result: null,
   buildError: null,
@@ -43,6 +48,7 @@ export type Action =
   | { type: "removed"; id: string }
   | { type: "noticed"; message: string }
   | { type: "clearNotices" }
+  | { type: "preparing"; by: number }
   | { type: "sample" }
   | {
       type: "status";
@@ -51,6 +57,7 @@ export type Action =
       retryAt?: number;
       model?: string;
       truncatedPages?: number;
+      stored?: boolean;
     }
   | { type: "building"; building: boolean }
   | { type: "built"; result: RecordResult }
@@ -61,6 +68,7 @@ function added(file: PreparedFile, previewUrl: string): SessionDocument {
   return {
     file,
     truncatedPages: 0,
+    stored: false,
     source: {
       id: file.id,
       kind: file.kind,
@@ -95,6 +103,8 @@ export function reducer(state: SessionState, action: Action): SessionState {
       return { ...state, notices: [...state.notices, action.message] };
     case "clearNotices":
       return { ...state, notices: [] };
+    case "preparing":
+      return { ...state, preparing: state.preparing + action.by };
     case "sample":
       return { ...state, isSample: true };
     case "status":
@@ -107,6 +117,7 @@ export function reducer(state: SessionState, action: Action): SessionState {
                 retryAt: action.retryAt,
                 model: action.model ?? d.model,
                 truncatedPages: action.truncatedPages ?? d.truncatedPages,
+                stored: action.stored ?? false,
                 source: { ...d.source, status: action.status },
               }
             : d,

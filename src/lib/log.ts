@@ -17,6 +17,8 @@ export interface LogFields {
   outputTokens?: number | undefined;
   errorCode?: AppErrorCode | undefined;
   errorName?: string | undefined;
+  /** HTTP status from the model service: 429 is quota, 503 is overload. */
+  upstreamStatus?: number | undefined;
   documentCount?: number | undefined;
   medicationCount?: number | undefined;
   corroboratedCount?: number | undefined;

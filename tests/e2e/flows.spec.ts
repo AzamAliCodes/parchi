@@ -3,7 +3,16 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addSamples, build, documentPath, expect, mockExtract, test } from "./helpers";
+import {
+  addSamples,
+  altered,
+  build,
+  documentPath,
+  expect,
+  mockExtract,
+  SAMPLES,
+  test,
+} from "./helpers";
 
 const chips = (page: Page) =>
   page.getByRole("list", { name: "Documents" }).getByRole("listitem");
@@ -60,30 +69,51 @@ test("a planted contradiction is expanded on load with both values", async ({ pa
   ).toBeVisible();
 });
 
+const ALL_FILES = [
+  "prescription-1.jpg",
+  "prescription-2.jpg",
+  "lab-report.pdf",
+  "discharge-summary.pdf",
+  "history.webm",
+];
+
+async function addOwnFiles(page: Page) {
+  await page.goto("/");
+  await page
+    .getByLabel("Add files", { exact: true })
+    .setInputFiles(ALL_FILES.map(altered));
+  await expect(chips(page)).toHaveCount(ALL_FILES.length);
+}
+
 test("partial failure keeps the rest and says what is missing", async ({ page }) => {
   await mockExtract(page, { fail: ["lab-report"] });
-  await addSamples(page);
+  await addOwnFiles(page);
   await build(page);
   await expect(page.getByText("1 of 5 documents are not in this record.")).toBeVisible();
   await expect(page.getByRole("row", { name: /Metformin/ })).toBeVisible();
 });
 
 test("total failure builds nothing and offers a retry on each", async ({ page }) => {
-  await mockExtract(page, {
-    fail: [
-      "prescription-1",
-      "prescription-2",
-      "lab-report",
-      "discharge-summary",
-      "history",
-    ],
-  });
-  await addSamples(page);
+  await mockExtract(page, { fail: [...SAMPLES] });
+  await addOwnFiles(page);
   await page.getByRole("button", { name: "Build record" }).click();
-  await expect(page.getByRole("button", { name: /^Retry sample-/ })).toHaveCount(5, {
+  await expect(page.getByRole("button", { name: /^Retry / })).toHaveCount(5, {
     timeout: 15_000,
   });
   await expect(page.getByRole("heading", { name: "Patient history" })).toHaveCount(0);
+});
+
+test("samples fall back to stored readings, and say so", async ({ page }) => {
+  await mockExtract(page, { fail: [...SAMPLES] });
+  await addSamples(page);
+  await build(page);
+  await expect(page.getByText("not read live by AI", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sources disagree", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download FHIR" }).click();
+  const bundle = readFileSync(await (await download).path(), "utf8");
+  expect(bundle).toContain("not a live AI extraction");
+  expect(bundle).not.toContain("gemini");
 });
 
 test("a missing API key shows the setup view", async ({ page }) => {
@@ -101,6 +131,29 @@ test("a missing API key shows the setup view", async ({ page }) => {
     page.getByRole("heading", { name: "Parchi needs a Gemini API key" }),
   ).toBeVisible();
   expect(await violations(page)).toEqual([]);
+});
+
+test("a record cannot be built while files are still being added", async ({ page }) => {
+  await mockExtract(page);
+  // The last sample arrives late, as a slow file would.
+  await page.route("**/samples/history.webm", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    // Always invoked with its context, through "call" below.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function slow(data) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return decode.call(this, data);
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try with sample documents" }).click();
+  // Clicked at the first opportunity: Playwright waits only until it is enabled.
+  await page.getByRole("button", { name: "Build record" }).click();
+  await expect(page.getByText("from 5 documents", { exact: false })).toBeVisible();
 });
 
 test("a duplicate file is rejected before it can reach the server", async ({ page }) => {

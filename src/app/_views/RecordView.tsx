@@ -64,13 +64,19 @@ export function RecordView(props: Props) {
   const truncated = documents
     .filter((d) => d.truncatedPages > 0)
     .map((d) => d.source.filename);
+  const stored = documents.filter((d) => d.stored).map((d) => d.source.filename);
   return (
     <article className="record column flex flex-col gap-8">
       <p role="status" className="sr-only">
         The record is ready.
       </p>
       <Excluded {...props} />
-      <RecordHeader record={record} isSample={props.isSample} truncated={truncated} />
+      <RecordHeader
+        record={record}
+        isSample={props.isSample}
+        truncated={truncated}
+        stored={stored}
+      />
       <SectionBoundary>
         <OpenQuestions questions={record.openQuestions} />
       </SectionBoundary>

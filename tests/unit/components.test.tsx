@@ -155,16 +155,23 @@ describe("savings", () => {
 describe("record furniture", () => {
   it("shows the disclaimer, sample label and truncation", () => {
     const view = render(
-      <RecordHeader record={record} isSample truncated={["big.pdf"]} />,
+      <RecordHeader
+        record={record}
+        isSample
+        truncated={["big.pdf"]}
+        stored={["a.jpg"]}
+      />,
     );
     expect(screen.getByText(DISCLAIMER)).toBeTruthy();
     expect(view.container.textContent).toContain("SAMPLE DATA");
     expect(view.container.textContent).toContain("first 10 pages of big.pdf");
+    expect(view.container.textContent).toContain("not read live by AI: a.jpg");
     view.rerender(
       <RecordHeader
         record={{ ...record, patientHints: [] }}
         isSample={false}
         truncated={[]}
+        stored={[]}
       />,
     );
     expect(view.container.textContent).toContain("No patient details");
@@ -403,6 +410,9 @@ describe("session state", () => {
     let state = reducer(initialState, { type: "sample" });
     state = reducer(state, { type: "added", file: prepared, previewUrl: "blob:z" });
     state = reducer(state, { type: "noticed", message: "m" });
+    state = reducer(state, { type: "preparing", by: 2 });
+    state = reducer(state, { type: "preparing", by: -1 });
+    expect(state.preparing).toBe(1);
     state = reducer(state, { type: "building", building: true });
     state = reducer(state, {
       type: "status",

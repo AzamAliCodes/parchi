@@ -1,5 +1,6 @@
 import "server-only";
 
+import { STORED_READING_MODEL } from "@/domain/stored";
 import type {
   Citation,
   PatientHints,
@@ -57,6 +58,15 @@ function patientResource(
     ...(name === null ? {} : { name: [{ text: name }] }),
     ...(gender === null ? {} : { gender }),
   };
+}
+
+function agentName(models: readonly string[]): string {
+  const names = models.map((model) =>
+    model === STORED_READING_MODEL
+      ? "Stored sample reading recorded earlier (not a live AI extraction)"
+      : `${model} via Parchi (AI extraction)`,
+  );
+  return names.join("; ");
 }
 
 function sourceNotes(citations: readonly Citation[]): { text: string }[] {
@@ -141,7 +151,7 @@ export function buildFhirBundle(
         agent: [
           {
             type: { text: "device" },
-            who: { display: `${models.join(", ")} via Parchi (AI extraction)` },
+            who: { display: agentName(models) },
           },
         ],
         entity: citations.map((c) => {

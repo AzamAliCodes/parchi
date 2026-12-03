@@ -18,21 +18,32 @@ export function useSession() {
 
   const addFiles = useCallback((files: readonly File[]) => {
     dispatch({ type: "clearNotices" });
+    dispatch({ type: "preparing", by: files.length });
+    const addOne = async (file: File) => {
+      const existing = {
+        count: accepted.current.length,
+        hashes: new Set(accepted.current.map((f) => f.hash)),
+      };
+      const result = await prepareFile(file, existing, browserTools);
+      if (!result.ok) {
+        dispatch({ type: "noticed", message: result.message });
+        return;
+      }
+      accepted.current = [...accepted.current, result.file];
+      const previewUrl = URL.createObjectURL(result.file.blob);
+      dispatch({ type: "added", file: result.file, previewUrl });
+    };
     queue.current = queue.current.then(async () => {
       for (const file of files) {
-        const result = await prepareFile(
-          file,
-          {
-            count: accepted.current.length,
-            hashes: new Set(accepted.current.map((f) => f.hash)),
-          },
-          browserTools,
-        );
-        if (result.ok) {
-          accepted.current = [...accepted.current, result.file];
-          const previewUrl = URL.createObjectURL(result.file.blob);
-          dispatch({ type: "added", file: result.file, previewUrl });
-        } else dispatch({ type: "noticed", message: result.message });
+        // One unexpected failure must not stall every later file.
+        try {
+          await addOne(file);
+        } catch {
+          const message = `${file.name}: That file could not be added.`;
+          dispatch({ type: "noticed", message });
+        } finally {
+          dispatch({ type: "preparing", by: -1 });
+        }
       }
     });
     return queue.current;
@@ -56,12 +67,15 @@ export function useSession() {
   }, []);
 
   const addSamples = useCallback(async () => {
+    dispatch({ type: "preparing", by: 1 });
     try {
       const files = await loadSampleFiles();
       dispatch({ type: "sample" });
-      await addFiles(files);
+      void addFiles(files);
     } catch {
       dispatch({ type: "noticed", message: "Sample documents could not be loaded." });
+    } finally {
+      dispatch({ type: "preparing", by: -1 });
     }
   }, [addFiles]);
 

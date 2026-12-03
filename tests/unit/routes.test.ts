@@ -1,9 +1,9 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
-import { readEnv, requireApiKey } from "@/lib/env";
+import { modelChain, readEnv, requireApiKey } from "@/lib/env";
 import type { GeminiClient } from "@/lib/gemini/client";
-import { AppError } from "@/lib/http/errors";
+import { AppError, upstreamStatus } from "@/lib/http/errors";
 import { createExtractHandler } from "@/lib/http/extractHandler";
 import { isAllowedOrigin } from "@/lib/http/origin";
 import { preparePdf } from "@/lib/http/pdf";
@@ -164,7 +164,9 @@ describe("POST /api/reconcile", () => {
       fhirBundle: { resourceType: "Bundle" },
       meta: { priceListLoaded: true },
     });
-    expect(JSON.stringify(result)).toContain("fallback, primary via Parchi");
+    expect(JSON.stringify(result)).toContain(
+      "fallback via Parchi (AI extraction); primary via Parchi",
+    );
   });
 
   it("uses the clock when none is injected", async () => {
@@ -230,6 +232,15 @@ describe("rate limiter", () => {
       "2.2.2.2",
     );
     expect(clientIp(new Headers())).toBe("unknown");
+  });
+});
+
+describe("upstream status", () => {
+  it("is read only when it is a number", () => {
+    expect(upstreamStatus(Object.assign(new Error("quota"), { status: 429 }))).toBe(429);
+    for (const other of [new Error("x"), { status: "429" }, null, "429"]) {
+      expect(upstreamStatus(other)).toBeUndefined();
+    }
   });
 });
 
@@ -303,10 +314,32 @@ describe("PDF preparation", () => {
 });
 
 describe("environment", () => {
+  it("retries the first model once, then tries the others", () => {
+    const before = process.env["GEMINI_MODEL"];
+    delete process.env["GEMINI_MODEL"];
+    expect(modelChain()).toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-3.1-flash-lite",
+    ]);
+    process.env["GEMINI_MODEL"] = "gemini-3.8-flash";
+    expect(modelChain()).toEqual([
+      "gemini-3.8-flash",
+      "gemini-3.8-flash",
+      "gemini-3.1-flash-lite",
+    ]);
+    if (before === undefined) delete process.env["GEMINI_MODEL"];
+    else process.env["GEMINI_MODEL"] = before;
+  });
+
   it("reads defaults and requires a key", () => {
     const before = process.env["GEMINI_API_KEY"];
     delete process.env["GEMINI_API_KEY"];
-    expect(readEnv().primaryModel).toBe("gemini-3.8-flash");
+    const model = process.env["GEMINI_MODEL"];
+    delete process.env["GEMINI_MODEL"];
+    expect(readEnv().primaryModel).toBe("gemini-3.5-flash-lite");
+    if (model !== undefined) process.env["GEMINI_MODEL"] = model;
     expect(() => requireApiKey()).toThrow(/GEMINI_API_KEY/);
     process.env["GEMINI_API_KEY"] = " k ";
     expect(requireApiKey()).toBe("k");

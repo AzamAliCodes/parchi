@@ -61,10 +61,15 @@ export function canonicalIngredient(raw: string): string {
   return words.join(" ");
 }
 
+// A written "Tab" prefix is dropped: an unprefixed name is read as a tablet anyway.
+// "Cap", "Syp" and "Inj" are kept, so different presentations never merge.
+const TABLET_PREFIX = /^(?:tab|tablet)(?:\.\s*|\s+)/;
+
 /** Strips a trailing strength token so "Crocin 500" and "crocin" group together. */
 export function canonicalBrand(raw: string): string {
   return foldText(raw)
     .trim()
+    .replace(TABLET_PREFIX, "")
     .replace(/[\s-]*\d+(?:\.\d+)?\s*(?:mg|g|mcg|ml|iu|%)?$/u, "")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 }

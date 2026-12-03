@@ -46,7 +46,10 @@ export const ExtractionResponseSchema = z.strictObject({
       }),
     )
     .max(40),
-  conditions: z.array(FactSchema).max(30),
+  conditions: z
+    .array(FactSchema)
+    .max(30)
+    .describe("Named diseases or disorders. A status word such as stable is not one."),
   allergies: z.array(FactSchema).max(20),
   labResults: z
     .array(
@@ -63,8 +66,17 @@ export const ExtractionResponseSchema = z.strictObject({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable()
-    .describe("ISO date YYYY-MM-DD, or null."),
-  legibilityNote: z.string().max(300).nullable(),
+    .describe(
+      "ISO date YYYY-MM-DD, or null. Numeric dates on Indian documents are day/month/year.",
+    ),
+  legibilityNote: z
+    .string()
+    .max(300)
+    .nullable()
+    .describe(
+      "Name any line or word that is smudged, stained, folded, cut off or otherwise " +
+        "unreadable. Null only if every part of the document was fully readable.",
+    ),
 });
 
 export type ExtractionResponse = z.infer<typeof ExtractionResponseSchema>;

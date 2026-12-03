@@ -4,7 +4,7 @@ import { ulid } from "ulidx";
 import { type AppErrorCode, errorMessage } from "@/domain/errors";
 import { log, type LogFields } from "@/lib/log";
 
-import { AppError } from "./errors";
+import { AppError, upstreamStatus } from "./errors";
 import { isAllowedOrigin } from "./origin";
 import { clientIp, type Limiter } from "./rateLimit";
 
@@ -84,6 +84,7 @@ export async function handle(
       errorCode: code,
       // The class of the cause only: messages may quote document content.
       errorName: errorClass(known ? known.cause : error),
+      upstreamStatus: upstreamStatus(known?.cause),
     });
     return errorResponse(code, status, requestId);
   }

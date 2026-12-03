@@ -1,5 +1,6 @@
 import { DocumentIdSchema, SourceKindSchema } from "@/domain/schemas";
 import type { SourceKind } from "@/domain/types";
+import type { ModelChain } from "@/lib/env";
 import type { GeminiClient } from "@/lib/gemini/client";
 import { extractDocument } from "@/lib/gemini/extract";
 import {
@@ -11,7 +12,7 @@ import {
 } from "@/lib/intake/media";
 import { log } from "@/lib/log";
 
-import { AppError } from "./errors";
+import { AppError, upstreamStatus } from "./errors";
 import { handle, json } from "./handle";
 import { preparePdf } from "./pdf";
 import type { Limiter } from "./rateLimit";
@@ -19,7 +20,7 @@ import type { Limiter } from "./rateLimit";
 export interface ExtractHandlerDeps {
   /** Throws API_KEY_MISSING when no key is configured. */
   readonly client: () => GeminiClient;
-  readonly models: () => readonly [string, string];
+  readonly models: () => ModelChain;
   readonly limiter: Limiter;
   readonly appUrl: () => string | undefined;
 }
@@ -101,8 +102,9 @@ export function createExtractHandler(deps: ExtractHandlerDeps) {
         {
           client,
           models: deps.models(),
-          onFallback: () => {
-            log("warn", { ...base, event: "model.fallback" });
+          onFallback: (cause) => {
+            const status = upstreamStatus(cause);
+            log("warn", { ...base, event: "model.fallback", upstreamStatus: status });
           },
         },
         { documentId: upload.documentId, mimeType: upload.mimeType, bytes: media.bytes },

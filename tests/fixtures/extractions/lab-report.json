@@ -17,8 +17,7 @@
       "referenceRangeAsWritten": "4.0 - 5.6",
       "citation": {
         "documentId": "01JE0000000000000000000003",
-        "snippet": "HbA1c  7.8  %  4.0 - 5.6",
-        "locator": "1"
+        "snippet": "HbA1c\t7.8\t%\t4.0 - 5.6"
       }
     },
     {
@@ -28,8 +27,7 @@
       "referenceRangeAsWritten": "70 - 100",
       "citation": {
         "documentId": "01JE0000000000000000000003",
-        "snippet": "Fasting Plasma Glucose  148  mg/dL  70 - 100",
-        "locator": "1"
+        "snippet": "Fasting Plasma Glucose\t148\tmg/dL\t70 - 100"
       }
     },
     {
@@ -39,8 +37,7 @@
       "referenceRangeAsWritten": "0.7 - 1.3",
       "citation": {
         "documentId": "01JE0000000000000000000003",
-        "snippet": "Serum Creatinine  1.1  mg/dL  0.7 - 1.3",
-        "locator": "1"
+        "snippet": "Serum Creatinine\t1.1\tmg/dL\t0.7 - 1.3"
       }
     }
   ],

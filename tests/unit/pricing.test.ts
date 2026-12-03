@@ -116,6 +116,15 @@ describe("normalisation", () => {
     }
   });
 
+  it("drops a tablet prefix but never merges other presentations", () => {
+    for (const written of ["Tab Glycomet 500", "Tab. Glycomet", "TABLET GLYCOMET"]) {
+      expect(canonicalBrand(written)).toBe("glycomet");
+    }
+    expect(canonicalBrand("Tab.Dolo 650")).toBe("dolo");
+    expect(canonicalBrand("Syp Crocin")).not.toBe(canonicalBrand("Crocin"));
+    expect(canonicalBrand("Tabex")).toBe("tabex");
+  });
+
   it("converts only mass units", () => {
     expect(toBaseStrength(3.5, "mcg")).toEqual({ value: 0.0035, unit: "mg" });
     expect(toBaseStrength(5, "ml")).toEqual({ value: 5, unit: "ml" });

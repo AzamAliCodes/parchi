@@ -136,6 +136,13 @@ describe("extractDocument", () => {
     expect(onFallback).toHaveBeenCalledOnce();
   });
 
+  it("reaches a third model, leaving it the remaining time", async () => {
+    const { client, seen } = fake(new Error("a"), new Error("b"), good);
+    const result = await extractDocument({ client, models: ["a", "b", "c"] }, input);
+    expect(result.model).toBe("c");
+    expect(seen.map((r) => r.model)).toEqual(["a", "b", "c"]);
+  });
+
   it("reports the model unavailable after both fail", async () => {
     const { client } = fake(new Error("a"), new Error("b"));
     await expect(extractDocument({ client, models }, input)).rejects.toMatchObject({

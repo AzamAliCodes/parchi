@@ -9,10 +9,9 @@ no prices.
 1. Open https://janaushadhi.gov.in/product-portfolio/product-mrp-list in a browser and
    use its download button.
 2. Save the PDF in `scripts/source/`.
-3. Convert it to `scripts/source/janaushadhi-raw.csv`, with a header row naming the drug
-   code, generic name, unit size and MRP columns (therapeutic group optional). No
-   converter is committed yet: it has to be written against the downloaded file's layout.
-   Names that wrap onto a second line must be joined.
+3. Run `python scripts/pdf-to-csv.py scripts/source/<file>.pdf` (needs `pdfplumber`).
+   It writes `scripts/source/janaushadhi-raw.csv`, or stops if the columns are not as
+   expected. It has been tried on the PIB annexure's layout, not on the portal's file.
 4. Run `npm run build:prices -- YYYY-MM-DD`, giving the list's own date.
 5. Check `scripts/output/unparsed.txt`, then commit `src/data/janaushadhi.json`.
 
