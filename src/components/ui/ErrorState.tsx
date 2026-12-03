@@ -9,7 +9,7 @@ interface Props {
 
 function SetupSteps() {
   return (
-    <section aria-labelledby="setup-title" className="column flex flex-col gap-4 py-8">
+    <section aria-labelledby="setup-title" className="column sheet flex flex-col gap-4">
       <h1 id="setup-title" className="text-display">
         Parchi needs a Gemini API key
       </h1>

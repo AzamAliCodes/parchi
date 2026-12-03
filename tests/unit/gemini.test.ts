@@ -52,7 +52,7 @@ const models = ["primary", "fallback"] as const;
 const good = JSON.stringify(reply({ conditions: [fact("Asthma")] }));
 
 describe("system instruction", () => {
-  it("has not drifted from the specification", () => {
+  it("has not drifted from its recorded copy", () => {
     const recorded = readFileSync("tests/fixtures/system-instruction.txt", "utf8");
     expect(SYSTEM_INSTRUCTION).toBe(recorded.replace(/\r\n/g, "\n"));
   });

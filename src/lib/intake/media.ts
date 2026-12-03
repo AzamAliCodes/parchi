@@ -1,4 +1,4 @@
-// Media types and limits shared by the browser intake and the extract route (section 9).
+// Media types and limits shared by the browser intake and the extract route.
 import type { SourceKind } from "@/domain/types";
 
 export const MIME_KINDS = {

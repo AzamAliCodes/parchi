@@ -1,4 +1,4 @@
-// In-process token bucket keyed by IP (section 9). Per instance on a serverless host, so
+// In-process token bucket keyed by IP. Per instance on a serverless host, so
 // approximate: adequate for damping abuse.
 const TEN_MINUTES = 10 * 60 * 1000;
 const EVICT_AFTER = 30 * 60 * 1000;

@@ -50,21 +50,3 @@ export async function renderTypedHistory(history: string): Promise<File> {
   if (!blob) throw new Error("The text could not be rendered.");
   return new File([blob], "typed-history.jpg", { type: "image/jpeg" });
 }
-
-export const SAMPLE_FILES = [
-  { name: "prescription-1.jpg", type: "image/jpeg" },
-  { name: "prescription-2.jpg", type: "image/jpeg" },
-  { name: "lab-report.pdf", type: "application/pdf" },
-  { name: "discharge-summary.pdf", type: "application/pdf" },
-  { name: "history.webm", type: "audio/webm" },
-] as const;
-
-export async function loadSampleFiles(): Promise<File[]> {
-  return Promise.all(
-    SAMPLE_FILES.map(async ({ name, type }) => {
-      const response = await fetch(`/samples/${name}`);
-      if (!response.ok) throw new Error("Sample documents are unavailable.");
-      return new File([await response.blob()], `sample-${name}`, { type });
-    }),
-  );
-}

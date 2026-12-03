@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 
 import { expect, type Page, test as base } from "@playwright/test";
 
-export const SAMPLES = [
+import { ALL_FILES, documentPath } from "./paths";
+
+const STEMS = [
   "prescription-1",
   "prescription-2",
   "lab-report",
@@ -12,25 +14,14 @@ export const SAMPLES = [
   "history",
 ] as const;
 
-type Sample = (typeof SAMPLES)[number];
+type Stem = (typeof STEMS)[number];
 
-export const documentPath = (file: string) => `tests/fixtures/documents/${file}`;
+export const ALL_STEMS: readonly Stem[] = STEMS;
 
-function recorded(sample: Sample, documentId: string): string {
+function recorded(sample: Stem, documentId: string): string {
   const raw = readFileSync(`tests/fixtures/extractions/${sample}.json`, "utf8");
   const original = /"documentId": "([0-9A-Z]{26})"/.exec(raw)?.[1] ?? "";
   return raw.replaceAll(original, documentId);
-}
-
-/** The same document with one byte appended: a user's own file, not a shipped sample. */
-export function altered(file: string) {
-  const mimeType = file.endsWith(".pdf")
-    ? "application/pdf"
-    : file.endsWith(".webm")
-      ? "audio/webm"
-      : "image/jpeg";
-  const buffer = Buffer.concat([readFileSync(documentPath(file)), Buffer.from("\n")]);
-  return { name: file, mimeType, buffer };
 }
 
 export interface Upload {
@@ -40,7 +31,7 @@ export interface Upload {
 }
 
 export interface MockOptions {
-  readonly fail?: readonly Sample[];
+  readonly fail?: readonly Stem[];
 }
 
 export async function mockExtract(page: Page, options: MockOptions = {}) {
@@ -51,7 +42,7 @@ export async function mockExtract(page: Page, options: MockOptions = {}) {
     const filename = /filename="([^"]+)"/.exec(text)?.[1] ?? "";
     const documentId = /name="documentId"\r\n\r\n([0-9A-Z]{26})/.exec(text)?.[1] ?? "";
     uploads.push({ filename, documentId, body });
-    const sample = SAMPLES.find((s) => filename.includes(s));
+    const sample = STEMS.find((s) => filename.includes(s));
     if (!sample || options.fail?.includes(sample)) {
       await route.fulfill({
         status: 502,
@@ -90,12 +81,14 @@ export const test = base.extend<{ problems: string[] }>({
   },
 });
 
-export async function addSamples(page: Page, count = 5) {
+export async function addDocuments(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample documents" }).click();
+  await page
+    .getByLabel("Add files", { exact: true })
+    .setInputFiles(ALL_FILES.map(documentPath));
   await expect(
     page.getByRole("list", { name: "Documents" }).getByRole("listitem"),
-  ).toHaveCount(count);
+  ).toHaveCount(ALL_FILES.length);
 }
 
 export async function build(page: Page) {

@@ -3,16 +3,8 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import {
-  addSamples,
-  altered,
-  build,
-  documentPath,
-  expect,
-  mockExtract,
-  SAMPLES,
-  test,
-} from "./helpers";
+import { addDocuments, ALL_STEMS, build, expect, mockExtract, test } from "./helpers";
+import { ALL_FILES, documentPath } from "./paths";
 
 const chips = (page: Page) =>
   page.getByRole("list", { name: "Documents" }).getByRole("listitem");
@@ -30,7 +22,7 @@ test("happy path: mixed files to a verified record", async ({ page, problems }) 
   await page
     .getByLabel("Add files", { exact: true })
     .setInputFiles(
-      ["prescription-1.jpg", "prescription-2.jpg", "lab-report.pdf", "history.webm"].map(
+      ["prescription-1.jpg", "prescription-2.jpg", "lab-report.pdf", "history.wav"].map(
         documentPath,
       ),
     );
@@ -44,7 +36,6 @@ test("happy path: mixed files to a verified record", async ({ page, problems }) 
   await expect(metformin.getByText("2 sources", { exact: true })).toBeVisible();
   await expect(metformin).toContainText("Price list not loaded");
   await expect(page.getByText(/Not a medical record/).first()).toBeVisible();
-  await expect(page.getByText("SAMPLE DATA", { exact: false })).toHaveCount(0);
 
   // Images are redrawn before upload, so no EXIF block can survive.
   const image = uploads.find((u) => u.filename === "prescription-1.jpg");
@@ -55,65 +46,35 @@ test("happy path: mixed files to a verified record", async ({ page, problems }) 
 
 test("a planted contradiction is expanded on load with both values", async ({ page }) => {
   await mockExtract(page);
-  await addSamples(page);
+  await addDocuments(page);
   await build(page);
-  await expect(page.getByText("SAMPLE DATA", { exact: false })).toBeVisible();
   await expect(page.getByText("Sources disagree", { exact: true })).toBeVisible();
   const block = page.locator("tr.differences").first();
   await expect(block.getByText("Documents differ on strength")).toBeVisible();
   await expect(block).toContainText("5 mg");
   await expect(block).toContainText("10 mg");
-  await expect(block).toContainText("sample-prescription-2.jpg");
+  await expect(block).toContainText("prescription-2.jpg");
   await expect(
     page.getByText("Documents disagree on Amlodipine. Confirm which is current."),
   ).toBeVisible();
 });
 
-const ALL_FILES = [
-  "prescription-1.jpg",
-  "prescription-2.jpg",
-  "lab-report.pdf",
-  "discharge-summary.pdf",
-  "history.webm",
-];
-
-async function addOwnFiles(page: Page) {
-  await page.goto("/");
-  await page
-    .getByLabel("Add files", { exact: true })
-    .setInputFiles(ALL_FILES.map(altered));
-  await expect(chips(page)).toHaveCount(ALL_FILES.length);
-}
-
 test("partial failure keeps the rest and says what is missing", async ({ page }) => {
   await mockExtract(page, { fail: ["lab-report"] });
-  await addOwnFiles(page);
+  await addDocuments(page);
   await build(page);
   await expect(page.getByText("1 of 5 documents are not in this record.")).toBeVisible();
   await expect(page.getByRole("row", { name: /Metformin/ })).toBeVisible();
 });
 
 test("total failure builds nothing and offers a retry on each", async ({ page }) => {
-  await mockExtract(page, { fail: [...SAMPLES] });
-  await addOwnFiles(page);
+  await mockExtract(page, { fail: ALL_STEMS });
+  await addDocuments(page);
   await page.getByRole("button", { name: "Build record" }).click();
   await expect(page.getByRole("button", { name: /^Retry / })).toHaveCount(5, {
     timeout: 15_000,
   });
   await expect(page.getByRole("heading", { name: "Patient history" })).toHaveCount(0);
-});
-
-test("samples fall back to stored readings, and say so", async ({ page }) => {
-  await mockExtract(page, { fail: [...SAMPLES] });
-  await addSamples(page);
-  await build(page);
-  await expect(page.getByText("not read live by AI", { exact: false })).toBeVisible();
-  await expect(page.getByText("Sources disagree", { exact: true })).toBeVisible();
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download FHIR" }).click();
-  const bundle = readFileSync(await (await download).path(), "utf8");
-  expect(bundle).toContain("not a live AI extraction");
-  expect(bundle).not.toContain("gemini");
 });
 
 test("a missing API key shows the setup view", async ({ page }) => {
@@ -125,7 +86,7 @@ test("a missing API key shows the setup view", async ({ page }) => {
       json: { ok: false, code: "API_KEY_MISSING", message: "no key" },
     }),
   );
-  await addSamples(page);
+  await addDocuments(page);
   await page.getByRole("button", { name: "Build record" }).click();
   await expect(
     page.getByRole("heading", { name: "Parchi needs a Gemini API key" }),
@@ -135,11 +96,6 @@ test("a missing API key shows the setup view", async ({ page }) => {
 
 test("a record cannot be built while files are still being added", async ({ page }) => {
   await mockExtract(page);
-  // The last sample arrives late, as a slow file would.
-  await page.route("**/samples/history.webm", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    await route.continue();
-  });
   await page.addInitScript(() => {
     // Always invoked with its context, through "call" below.
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -150,7 +106,9 @@ test("a record cannot be built while files are still being added", async ({ page
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample documents" }).click();
+  await page
+    .getByLabel("Add files", { exact: true })
+    .setInputFiles(ALL_FILES.map(documentPath));
   // Clicked at the first opportunity: Playwright waits only until it is enabled.
   await page.getByRole("button", { name: "Build record" }).click();
   await expect(page.getByText("from 5 documents", { exact: false })).toBeVisible();
@@ -172,7 +130,7 @@ test("a duplicate file is rejected before it can reach the server", async ({ pag
 
 test("the evidence drawer shows the snippet and returns focus", async ({ page }) => {
   await mockExtract(page);
-  await addSamples(page);
+  await addDocuments(page);
   await build(page);
   const trigger = page.getByRole("button", { name: "Metformin 500 mg tablet" });
   await trigger.click();
@@ -220,7 +178,7 @@ test("the whole flow completes by keyboard", async ({ page }) => {
 
 test("the FHIR download is a Bundle", async ({ page }) => {
   await mockExtract(page);
-  await addSamples(page);
+  await addDocuments(page);
   await build(page);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download FHIR" }).click();
@@ -240,7 +198,7 @@ test("a failed export leaves a usable record", async ({ page }) => {
       json: { ok: false, code: "FHIR_BUILD_INVALID", message: "x", record },
     });
   });
-  await addSamples(page);
+  await addDocuments(page);
   await build(page);
   await expect(page.getByRole("button", { name: "Download FHIR" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Print handoff" })).toBeEnabled();
@@ -248,7 +206,7 @@ test("a failed export leaves a usable record", async ({ page }) => {
 
 test("print produces one page with no chrome and numbered sources", async ({ page }) => {
   await mockExtract(page);
-  await addSamples(page);
+  await addDocuments(page);
   await build(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: "Print handoff" })).toBeHidden();
@@ -273,7 +231,7 @@ test("no horizontal scrolling at 320px", async ({ page }) => {
     page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
-  await addSamples(page);
+  await addDocuments(page);
   expect(await overflow()).toBeLessThanOrEqual(0);
   await build(page);
   expect(await overflow()).toBeLessThanOrEqual(0);
@@ -286,7 +244,7 @@ test("axe finds nothing on the three views", async ({ page }) => {
   await mockExtract(page);
   await page.goto("/");
   expect(await violations(page)).toEqual([]);
-  await addSamples(page);
+  await addDocuments(page);
   expect(await violations(page)).toEqual([]);
   await build(page);
   if (process.env["SHOT_DESKTOP"]) {

@@ -19,6 +19,7 @@ import type { SourceDocument } from "@/domain/types";
 import { recordJson } from "@/lib/client/exporting";
 import { initialState, reducer } from "@/lib/client/session";
 import { instructionText, phaseLabel, priceStatus } from "@/lib/present/labels";
+import { patientLines } from "@/lib/present/patient";
 
 import { allFixtures, run, sourceDocument, table } from "../fixtures/builders";
 
@@ -153,26 +154,12 @@ describe("savings", () => {
 });
 
 describe("record furniture", () => {
-  it("shows the disclaimer, sample label and truncation", () => {
-    const view = render(
-      <RecordHeader
-        record={record}
-        isSample
-        truncated={["big.pdf"]}
-        stored={["a.jpg"]}
-      />,
-    );
+  it("shows the disclaimer and truncation", () => {
+    const view = render(<RecordHeader record={record} truncated={["big.pdf"]} />);
     expect(screen.getByText(DISCLAIMER)).toBeTruthy();
-    expect(view.container.textContent).toContain("SAMPLE DATA");
     expect(view.container.textContent).toContain("first 10 pages of big.pdf");
-    expect(view.container.textContent).toContain("not read live by AI: a.jpg");
     view.rerender(
-      <RecordHeader
-        record={{ ...record, patientHints: [] }}
-        isSample={false}
-        truncated={[]}
-        stored={[]}
-      />,
+      <RecordHeader record={{ ...record, patientHints: [] }} truncated={[]} />,
     );
     expect(view.container.textContent).toContain("No patient details");
   });
@@ -396,6 +383,28 @@ describe("intake components", () => {
   });
 });
 
+describe("patient lines", () => {
+  const hint = (name: string | null, sex: "male" | "female" | null) => ({
+    name,
+    ageText: null,
+    sex,
+  });
+
+  it("drops a line that only repeats part of another, and keeps conflicts", () => {
+    expect(patientLines([hint("A Kumar", "male"), hint(null, "male")])).toEqual([
+      "A Kumar, male",
+    ]);
+    expect(patientLines([hint("A Kumar", "female"), hint(null, "male")])).toEqual([
+      "A Kumar, female",
+      "male",
+    ]);
+    expect(patientLines([hint("A", null), hint("B", null), hint(null, null)])).toEqual([
+      "A",
+      "B",
+    ]);
+  });
+});
+
 describe("session state", () => {
   const prepared = {
     id: sourceDocument(1).id,
@@ -407,8 +416,11 @@ describe("session state", () => {
   } as const;
 
   it("moves a document through its life", () => {
-    let state = reducer(initialState, { type: "sample" });
-    state = reducer(state, { type: "added", file: prepared, previewUrl: "blob:z" });
+    let state = reducer(initialState, {
+      type: "added",
+      file: prepared,
+      previewUrl: "blob:z",
+    });
     state = reducer(state, { type: "noticed", message: "m" });
     state = reducer(state, { type: "preparing", by: 2 });
     state = reducer(state, { type: "preparing", by: -1 });
@@ -433,7 +445,6 @@ describe("session state", () => {
     expect(state).toMatchObject({
       documents: [],
       result: null,
-      isSample: false,
       needsKey: true,
     });
   });

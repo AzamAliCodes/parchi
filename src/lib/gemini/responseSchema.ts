@@ -8,7 +8,7 @@ import {
   StrengthUnitSchema,
 } from "@/domain/schemas";
 
-// Declared once; converted to the JSON schema Gemini is given (section 10).
+// Declared once; converted to the JSON schema Gemini is given .
 const CitationSchema = z.strictObject({
   snippet: z.string().min(1).max(200).describe("Verbatim text, at most 200 characters."),
   locator: z.string().max(40).nullable(),

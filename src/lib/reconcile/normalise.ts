@@ -1,4 +1,4 @@
-// Normalisation, specification section 11. The grouping key is the only thing that
+// Normalisation. The grouping key is the only thing that
 // decides whether two facts are "the same fact".
 import type { Composition, ExtractedMedication, StrengthUnit } from "@/domain/types";
 

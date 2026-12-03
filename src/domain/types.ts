@@ -1,5 +1,4 @@
-// Domain model, specification section 4. Additions beyond the specification are marked
-// "ADDED" and recorded in SPEC_DEVIATIONS.md.
+// Domain model. A clinical fact never exists without a citation to a source document.
 import type { AppErrorCode } from "./errors";
 
 /** A pointer back to where a fact came from. Mandatory on every fact. */
@@ -92,7 +91,7 @@ export interface ExtractedLabResult {
 
 export type VerificationState = "corroborated" | "single_source" | "contradicted";
 
-/** ADDED: carries frequency and duration verbatim to the output (invariant 8). */
+/** Carries frequency and duration verbatim to the output. */
 export interface WrittenInstruction {
   readonly frequencyAsWritten: string | null;
   readonly durationAsWritten: string | null;
@@ -115,7 +114,6 @@ export interface Disagreement {
   readonly values: readonly { value: string; citation: Citation }[];
 }
 
-/** ADDED: the specification names this type without defining it. */
 export interface ReconciledFact {
   readonly key: string;
   readonly text: string;
@@ -123,7 +121,6 @@ export interface ReconciledFact {
   readonly citations: readonly Citation[];
 }
 
-/** ADDED: the specification names this type without defining it. */
 export interface ReconciledLabResult {
   readonly key: string;
   readonly analyte: string;

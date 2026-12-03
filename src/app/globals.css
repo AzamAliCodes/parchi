@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Neutrals. The entire chrome is built from these. */
-  --color-ink: oklch(0.21 0.012 250);
-  --color-ink-muted: oklch(0.48 0.01 250);
-  /* Darker than the specification's 0.64, which fails 4.5:1. */
-  --color-ink-faint: oklch(0.53 0.008 250);
-  --color-rule: oklch(0.9 0.004 250);
-  --color-surface: oklch(0.99 0.002 250);
+  /* A Material-style palette. */
+  --color-ink: oklch(0.2393 0 0);
+  --color-ink-muted: oklch(0.3948 0.0043 174.3);
+  --color-ink-faint: oklch(0.4979 0.0094 253.9);
+  --color-rule: oklch(0.8941 0.0059 264.5);
+  --color-surface: oklch(0.9655 0.0079 253.9);
   --color-raised: oklch(1 0 0);
-  --color-sunken: oklch(0.97 0.003 250);
+  --color-sunken: oklch(0.9844 0.0045 258.3);
+
+  /* The one interface accent: actions and links, never a verification state. */
+  --color-accent: oklch(0.4949 0.1992 260.6);
+  --color-accent-bg: oklch(0.9532 0.0207 261.8);
 
   /* Verification states. The only saturated colour in the product. */
   --color-corroborated: oklch(0.48 0.11 155);
@@ -19,7 +22,7 @@
   --color-contradicted: oklch(0.5 0.17 25);
   --color-contradicted-bg: oklch(0.96 0.04 25);
 
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Roboto Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   /* One scale, six steps. */
@@ -50,7 +53,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -58,6 +61,107 @@ body {
   width: 100%;
   max-width: 42.5rem;
   margin-inline: auto;
+}
+
+/* Soft colour behind the sheets. No text sits directly on it. */
+body {
+  background-image:
+    radial-gradient(40rem 28rem at 4% 0%, rgb(66 133 244 / 0.16), transparent 70%),
+    radial-gradient(36rem 26rem at 100% 14%, rgb(234 67 53 / 0.1), transparent 70%),
+    radial-gradient(40rem 30rem at 0% 70%, rgb(251 188 4 / 0.14), transparent 70%),
+    radial-gradient(40rem 30rem at 100% 92%, rgb(52 168 83 / 0.13), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* The sheet adds its own padding around the same 680px measure. */
+.sheet {
+  position: relative;
+  overflow: hidden;
+  max-width: 46.5rem;
+  padding: 1.25rem 1rem 1rem;
+  background: var(--color-raised);
+  border-radius: 1.75rem;
+  box-shadow:
+    0 12px 32px rgb(60 64 67 / 0.12),
+    inset 0 -4px 10px rgb(60 64 67 / 0.05);
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #4285f4 0 25%,
+    #ea4335 25% 50%,
+    #fbbc04 50% 75%,
+    #34a853 75%
+  );
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    padding: 1.75rem 2rem 1.5rem;
+  }
+}
+
+/* Moulded surfaces: a light edge above, a soft shade below. */
+.clay-card {
+  background: var(--color-sunken);
+  border: 1px solid var(--color-rule);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 6px 14px rgb(60 64 67 / 0.08),
+    inset 0 -3px 6px rgb(60 64 67 / 0.06),
+    inset 0 2px 3px rgb(255 255 255 / 0.9);
+}
+
+.clay-well {
+  box-shadow: inset 0 3px 10px rgb(60 64 67 / 0.07);
+}
+
+.clay-button {
+  box-shadow:
+    0 4px 10px rgb(60 64 67 / 0.12),
+    inset 0 -3px 5px rgb(60 64 67 / 0.07);
+}
+
+.clay-primary {
+  box-shadow:
+    0 6px 14px rgb(11 87 208 / 0.35),
+    inset 0 -4px 6px rgb(0 0 0 / 0.2),
+    inset 0 2px 3px rgb(255 255 255 / 0.35);
+}
+
+.clay-button:active:not(:disabled),
+.clay-primary:active:not(:disabled) {
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.2);
+}
+
+.file-tile[data-kind="pdf"] {
+  background: #fce8e6;
+  color: #b3261e;
+}
+
+.file-tile[data-kind="audio"] {
+  background: #e6f4ea;
+  color: #146c2e;
+}
+
+.fact-link {
+  text-decoration-color: #a8abad;
+}
+
+.badge {
+  box-shadow: inset 0 -2px 4px rgb(60 64 67 / 0.08);
+}
+
+.record h2 {
+  font-weight: 500;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .print-only {

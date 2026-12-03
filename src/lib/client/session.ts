@@ -10,8 +10,6 @@ export interface SessionDocument {
   readonly retryAt?: number | undefined;
   readonly model?: string | undefined;
   readonly truncatedPages: number;
-  /** True when the reading was prepared in advance, not read live. */
-  readonly stored: boolean;
 }
 
 export interface RecordResult {
@@ -28,7 +26,6 @@ export interface SessionState {
   readonly building: boolean;
   readonly result: RecordResult | null;
   readonly buildError: AppErrorCode | null;
-  readonly isSample: boolean;
   readonly needsKey: boolean;
 }
 
@@ -39,7 +36,6 @@ export const initialState: SessionState = {
   building: false,
   result: null,
   buildError: null,
-  isSample: false,
   needsKey: false,
 };
 
@@ -49,7 +45,6 @@ export type Action =
   | { type: "noticed"; message: string }
   | { type: "clearNotices" }
   | { type: "preparing"; by: number }
-  | { type: "sample" }
   | {
       type: "status";
       id: string;
@@ -57,7 +52,6 @@ export type Action =
       retryAt?: number;
       model?: string;
       truncatedPages?: number;
-      stored?: boolean;
     }
   | { type: "building"; building: boolean }
   | { type: "built"; result: RecordResult }
@@ -68,7 +62,6 @@ function added(file: PreparedFile, previewUrl: string): SessionDocument {
   return {
     file,
     truncatedPages: 0,
-    stored: false,
     source: {
       id: file.id,
       kind: file.kind,
@@ -90,23 +83,18 @@ export function reducer(state: SessionState, action: Action): SessionState {
         buildError: null,
         documents: [...state.documents, added(action.file, action.previewUrl)],
       };
-    case "removed": {
-      const documents = state.documents.filter((d) => d.source.id !== action.id);
+    case "removed":
       return {
         ...state,
-        documents,
         result: null,
-        isSample: documents.length > 0 && state.isSample,
+        documents: state.documents.filter((d) => d.source.id !== action.id),
       };
-    }
     case "noticed":
       return { ...state, notices: [...state.notices, action.message] };
     case "clearNotices":
       return { ...state, notices: [] };
     case "preparing":
       return { ...state, preparing: state.preparing + action.by };
-    case "sample":
-      return { ...state, isSample: true };
     case "status":
       return {
         ...state,
@@ -117,7 +105,6 @@ export function reducer(state: SessionState, action: Action): SessionState {
                 retryAt: action.retryAt,
                 model: action.model ?? d.model,
                 truncatedPages: action.truncatedPages ?? d.truncatedPages,
-                stored: action.stored ?? false,
                 source: { ...d.source, status: action.status },
               }
             : d,

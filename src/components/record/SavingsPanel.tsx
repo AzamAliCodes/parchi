@@ -1,3 +1,4 @@
+import { ClayIcon } from "@/components/ui/ClayIcon";
 import type { ReconcileMeta } from "@/domain/api";
 import { formatPaise } from "@/domain/money";
 import { ESTIMATE_RULE, SAVINGS_CAVEAT } from "@/domain/safetyCopy";
@@ -31,8 +32,8 @@ export function SavingsPanel({ record, meta }: Props) {
   const rows = savingsRows(record);
   return (
     <section aria-labelledby="savings-title" className="flex flex-col gap-3">
-      <h2 id="savings-title" className="text-title">
-        Government generic prices
+      <h2 id="savings-title" className="text-title flex items-center gap-2">
+        <ClayIcon kind="price" /> Government generic prices
       </h2>
       {rows.length === 0 ? (
         <Empty meta={meta} />

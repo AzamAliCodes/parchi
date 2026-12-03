@@ -56,7 +56,7 @@ export function FileDropZone({ disabled, compact, messages, onFiles }: Props) {
           setOver(false);
         }}
         onDrop={drop}
-        className={`flex flex-col items-center gap-3 rounded border border-dashed text-center ${compact ? "p-3" : "p-8"} ${over ? "border-ink bg-raised" : "border-ink-faint bg-sunken"} ${disabled ? "opacity-60" : ""}`}
+        className={`flex flex-col items-center gap-3 rounded-2xl border border-dashed text-center ${compact ? "p-3" : "p-8"} ${over ? "border-accent bg-accent-bg" : "border-ink-faint bg-sunken clay-well"} ${disabled ? "opacity-60" : ""}`}
       >
         {compact ? null : (
           <p className="text-ink-muted">

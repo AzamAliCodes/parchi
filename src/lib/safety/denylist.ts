@@ -1,4 +1,4 @@
-// Advisory-language denylist, specification section 16. Applied to every model-produced
+// Advisory-language denylist. Applied to every model-produced
 // free-text field. Matching is deliberately broad: a dropped transcription is visible to
 // the reader as a gap, an advisory sentence in a handoff is not recoverable.
 export const ADVISORY_TERMS = [

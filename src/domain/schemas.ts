@@ -162,7 +162,7 @@ export const ReconciledMedicationSchema: z.ZodType<T.ReconciledMedication> = z
       });
     }
     // Invariants 4 and 5, narrowed to material attributes: a frequency difference is
-    // surfaced without changing the state (section 11). See SPEC_DEVIATIONS.md.
+    // surfaced without changing the state .
     const material = medication.disagreements.some((d) => d.attribute !== "frequency");
     if (material !== (medication.verification === "contradicted")) {
       context.addIssue({

@@ -1,4 +1,4 @@
-// Writes the sample corpus as a FHIR bundle, for the offline NRCeS validation (A20).
+// Writes a FHIR bundle built from the recorded test extractions, for offline validation.
 // Run: npm run emit:bundle
 import { mkdirSync, writeFileSync } from "node:fs";
 

@@ -9,6 +9,6 @@ playwright-report/
 .env*.local
 scripts/source/
 scripts/output/
-public/samples/
+tests/e2e/.generated/
 *.tsbuildinfo
 .vercel/

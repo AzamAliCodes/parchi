@@ -6,8 +6,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS = {
-  primary: "bg-ink text-raised border-ink min-h-11 md:min-h-9 px-4",
-  secondary: "bg-raised text-ink border-rule min-h-9 px-3",
+  primary: "clay-primary bg-accent text-raised border-accent min-h-11 md:min-h-9 px-5",
+  secondary: "clay-button bg-raised text-ink border-rule min-h-9 px-4",
   ghost: "bg-transparent text-ink border-transparent min-h-6 px-2 underline",
 } as const;
 
@@ -15,7 +15,7 @@ export function Button({ variant = "secondary", className = "", ...rest }: Props
   return (
     <button
       type="button"
-      className={`text-label inline-flex min-w-6 items-center justify-center gap-2 rounded border disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`text-label inline-flex min-w-6 items-center justify-center gap-2 rounded-full border disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
       {...rest}
     />
   );

@@ -8,9 +8,6 @@ import {
   targetSize,
 } from "@/lib/image/downscale";
 import { type IntakeTools, prepareFile } from "@/lib/intake/prepare";
-import { allowsStoredReading, pickStoredReading } from "@/lib/intake/storedReadings";
-
-import { docId, fixtures } from "../fixtures/builders";
 
 const jpeg = (name = "a.jpg", tail = 1) =>
   new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, tail])], name, {
@@ -120,26 +117,5 @@ describe("promise pool", () => {
     expect(results).toEqual([5, 1, 4, 2, 3, 1, 2]);
     expect(peak).toBe(4);
     await expect(runPool([], 4, () => Promise.resolve(1))).resolves.toEqual([]);
-  });
-});
-
-describe("stored sample readings", () => {
-  const readings = { abc: fixtures.prescription1 };
-
-  it("apply only when the service cannot be reached", () => {
-    expect(allowsStoredReading("MODEL_UNAVAILABLE")).toBe(true);
-    expect(allowsStoredReading("RATE_LIMITED")).toBe(true);
-    expect(allowsStoredReading("API_KEY_MISSING")).toBe(false);
-    expect(allowsStoredReading("MODEL_OUTPUT_INVALID")).toBe(false);
-  });
-
-  it("apply only to the exact sample bytes, under the new document id", () => {
-    const found = pickStoredReading(readings, "abc", docId(7));
-    expect(found?.documentId).toBe(docId(7));
-    expect(found?.medications[0]?.citation.documentId).toBe(docId(7));
-    expect(pickStoredReading(readings, "other", docId(7))).toBeNull();
-    expect(pickStoredReading(readings, "toString", docId(7))).toBeNull();
-    expect(pickStoredReading(null, "abc", docId(7))).toBeNull();
-    expect(pickStoredReading({ abc: { junk: 1 } }, "abc", docId(7))).toBeNull();
   });
 });

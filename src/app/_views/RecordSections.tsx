@@ -1,6 +1,7 @@
 "use client";
 
 import { FactRow } from "@/components/record/FactRow";
+import { ClayIcon, type ClayKind } from "@/components/ui/ClayIcon";
 import type { ReconcileMeta } from "@/domain/api";
 import type { ReconciledFact, ReconciledRecord } from "@/domain/types";
 import { instructionText, priceStatus } from "@/lib/present/labels";
@@ -14,15 +15,15 @@ export function Medications({
 }) {
   return (
     <section aria-labelledby="medications-title" className="flex flex-col gap-2">
-      <h2 id="medications-title" className="text-title">
-        Medicines
+      <h2 id="medications-title" className="text-title flex items-center gap-2">
+        <ClayIcon kind="pill" /> Medicines
       </h2>
       {record.medications.length === 0 ? (
         <p>No medicines found in these documents.</p>
       ) : (
         <table className="medications w-full">
           <thead>
-            <tr className="text-label border-ink border-b text-left">
+            <tr className="text-label text-ink-muted border-rule border-b text-left">
               <th scope="col">Medicine and instructions as written</th>
               <th scope="col">Verification</th>
               <th scope="col">Price list</th>
@@ -51,18 +52,22 @@ export function Medications({
 
 export function Facts({
   title,
+  icon,
   empty,
   facts,
   record,
 }: {
   readonly title: string;
+  readonly icon: ClayKind;
   readonly empty: string;
   readonly facts: readonly ReconciledFact[];
   readonly record: ReconciledRecord;
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-title">{title}</h2>
+      <h2 className="text-title flex items-center gap-2">
+        <ClayIcon kind={icon} /> {title}
+      </h2>
       {facts.length === 0 ? (
         <p>{empty}</p>
       ) : (
@@ -86,7 +91,9 @@ export function Facts({
 export function Labs({ record }: { readonly record: ReconciledRecord }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-title">Lab results</h2>
+      <h2 className="text-title flex items-center gap-2">
+        <ClayIcon kind="flask" /> Lab results
+      </h2>
       {record.labResults.length === 0 ? (
         <p>No lab results found in these documents.</p>
       ) : (

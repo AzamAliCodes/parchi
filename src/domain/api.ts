@@ -1,4 +1,4 @@
-// Request and response shapes, specification section 9. Safe to import on the client.
+// Request and response shapes of the two API routes. Safe to import on the client.
 import { z } from "zod";
 
 import { APP_ERROR_CODES } from "./errors";
@@ -33,7 +33,7 @@ export const DocumentMetaSchema = z.strictObject({
   filename: z.string().min(1).max(255),
   byteSize: z.number().int().nonnegative(),
   mimeType: z.string().min(1).max(100),
-  // ADDED: which model read this document, so Provenance names it accurately.
+  // Which model read this document, so Provenance names it accurately.
   model: z
     .string()
     .regex(/^[a-z0-9.-]{1,60}$/)

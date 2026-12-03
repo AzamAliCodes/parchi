@@ -1,5 +1,5 @@
 // Redrawing through a canvas both shrinks a photo and drops its EXIF block, which on a
-// photographed prescription often carries the home's GPS position (sections 15 and 16).
+// photographed prescription often carries the home's GPS position.
 export const MAX_EDGE = 1600;
 export const JPEG_QUALITY = 0.8;
 

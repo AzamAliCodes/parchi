@@ -1,6 +1,6 @@
 import "server-only";
 
-// Specification section 10, verbatim. Never templated. A test compares this constant
+// The system instruction. Never templated. A test compares this constant
 // against the recorded copy so it cannot drift silently.
 export const SYSTEM_INSTRUCTION = `You are a medical document transcriber. You read one document and report
 only what is literally present in it.

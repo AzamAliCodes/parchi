@@ -1,7 +1,5 @@
-// The specification keys groups on ingredient, strength and form, which would make a
-// strength or form contradiction undetectable. Groups are therefore formed on the
-// ingredient, and the other attributes are compared within the group.
-// See SPEC_DEVIATIONS.md, section 11.
+// Medicines are grouped on the ingredient, and strength and form are compared inside the
+// group. Keying on all three would make a strength contradiction undetectable.
 import type { ExtractedMedication } from "@/domain/types";
 
 import { canonicalBrand, canonicalIngredient, medicationKey } from "./normalise";

@@ -46,7 +46,7 @@ function Badge({
   const { Icon, style } = STATES[state];
   return (
     <span
-      className={`badge text-label inline-flex items-center gap-1 border-l px-2 py-1 ${style}`}
+      className={`badge text-label inline-flex items-center gap-1 rounded-full px-3 py-1 ${style}`}
     >
       <Icon aria-hidden="true" size={14} />
       <span aria-hidden="true">{verificationLabel(state, citations.length)}</span>

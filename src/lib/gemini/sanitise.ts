@@ -35,7 +35,7 @@ export interface Sanitised {
   readonly droppedBySafetyFilter: number;
 }
 
-/** Post-parse hardening, specification section 10, steps 1 to 5. */
+/** Hardening applied to every parsed model reply. */
 export function sanitise(
   response: ExtractionResponse,
   documentId: DocumentId,

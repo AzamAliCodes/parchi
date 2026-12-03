@@ -57,7 +57,7 @@ export function VoiceRecorder({ disabled, onRecording, onTyped }: Props) {
           onChange={(event) => {
             setTyped(event.target.value);
           }}
-          className="border-rule bg-sunken rounded border p-2"
+          className="border-rule bg-sunken rounded-xl border p-3"
         />
       </label>
       <Button

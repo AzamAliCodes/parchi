@@ -21,7 +21,7 @@ export interface Failure {
 
 type Outcome<T> = { ok: true; data: T } | Failure;
 
-/** Retries once on 502 and 503, never on a 4xx (section 9). */
+/** Retries once on 502 and 503, never on a 4xx. */
 async function post<T>(
   url: string,
   init: RequestInit,

@@ -96,9 +96,9 @@ export function findDisagreements(
 export function settledState(
   citations: readonly Citation[],
 ): Exclude<VerificationState, "contradicted"> {
-  // Rule 2 (section 11): citations spanning two or more distinct documents corroborate.
+  // Rule 2: citations spanning two or more distinct documents corroborate.
   if (new Set(citations.map((c) => c.documentId)).size >= 2) return "corroborated";
-  // Rule 3 (section 11): otherwise the fact has a single source.
+  // Rule 3: otherwise the fact has a single source.
   return "single_source";
 }
 
@@ -106,8 +106,8 @@ export function assignState(
   disagreements: readonly Disagreement[],
   citations: readonly Citation[],
 ): VerificationState {
-  // Rule 1 (section 11): disagreement on strength, unit, form or ingredient wins.
-  // Rule 4 (section 11): a differing frequency is surfaced but never decides the state,
+  // Rule 1: disagreement on strength, unit, form or ingredient wins.
+  // Rule 4: a differing frequency is surfaced but never decides the state,
   // because one drug legitimately appears at different frequencies over time.
   if (disagreements.some((d) => d.attribute !== "frequency")) return "contradicted";
   return settledState(citations);

@@ -1,4 +1,4 @@
-// Specification section 10: a test that performs real network I/O fails.
+// A unit test that performs real network I/O fails.
 import net from "node:net";
 
 function refuse(): never {

@@ -15,13 +15,12 @@ import { SectionBoundary } from "./SectionBoundary";
 interface Props {
   readonly result: RecordResult;
   readonly documents: readonly SessionDocument[];
-  readonly isSample: boolean;
   readonly busy: boolean;
   readonly onRetry: () => void;
 }
 
 /** A record is never silently built from a subset. */
-function Excluded({ documents, busy, onRetry }: Omit<Props, "result" | "isSample">) {
+function Excluded({ documents, busy, onRetry }: Omit<Props, "result">) {
   const failed = documents.filter((d) => d.source.status.phase === "failed");
   if (failed.length === 0) return null;
   return (
@@ -64,19 +63,13 @@ export function RecordView(props: Props) {
   const truncated = documents
     .filter((d) => d.truncatedPages > 0)
     .map((d) => d.source.filename);
-  const stored = documents.filter((d) => d.stored).map((d) => d.source.filename);
   return (
-    <article className="record column flex flex-col gap-8">
+    <article className="record column sheet flex flex-col gap-8">
       <p role="status" className="sr-only">
         The record is ready.
       </p>
       <Excluded {...props} />
-      <RecordHeader
-        record={record}
-        isSample={props.isSample}
-        truncated={truncated}
-        stored={stored}
-      />
+      <RecordHeader record={record} truncated={truncated} />
       <SectionBoundary>
         <OpenQuestions questions={record.openQuestions} />
       </SectionBoundary>
@@ -86,6 +79,7 @@ export function RecordView(props: Props) {
       <SectionBoundary>
         <Facts
           title="Allergies"
+          icon="allergy"
           empty="No allergy information found in these documents."
           facts={record.allergies}
           record={record}
@@ -94,6 +88,7 @@ export function RecordView(props: Props) {
       <SectionBoundary>
         <Facts
           title="Conditions"
+          icon="heart"
           empty="No conditions found in these documents."
           facts={record.conditions}
           record={record}

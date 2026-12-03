@@ -1,4 +1,4 @@
-// Structured logging, specification section 21. Clinical content must never reach a log.
+// Structured logging. Clinical content must never reach a log.
 import pino from "pino";
 
 import type { AppErrorCode } from "@/domain/errors";

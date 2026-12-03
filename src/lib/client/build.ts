@@ -1,10 +1,5 @@
 import type { DocumentMeta } from "@/domain/api";
 import type { Extraction } from "@/domain/types";
-import {
-  allowsStoredReading,
-  pickStoredReading,
-  STORED_READING_MODEL,
-} from "@/lib/intake/storedReadings";
 
 import { requestExtraction, requestRecord } from "./api";
 import { runPool } from "./pool";
@@ -20,16 +15,6 @@ interface Read {
   readonly meta: DocumentMeta;
 }
 
-async function storedReading(document: SessionDocument): Promise<Extraction | null> {
-  try {
-    const response = await fetch("/samples/readings.json");
-    const readings: unknown = await response.json();
-    return pickStoredReading(readings, document.file.hash, document.source.id);
-  } catch {
-    return null;
-  }
-}
-
 function metaFor(document: SessionDocument, model: string | undefined): DocumentMeta {
   const { id, kind, filename, byteSize, mimeType } = document.source;
   return { id, kind, filename, byteSize, mimeType, ...(model ? { model } : {}) };
@@ -40,8 +25,7 @@ async function readOne(
   dispatch: Dispatch,
 ): Promise<Read | null> {
   const { id, status } = document.source;
-  // A stored reading is tried live again on the next build.
-  if (status.phase === "extracted" && !document.stored) {
+  if (status.phase === "extracted") {
     return { extraction: status.extraction, meta: metaFor(document, document.model) };
   }
   if (status.phase === "unreadable") return null;
@@ -61,19 +45,6 @@ async function readOne(
   if (outcome.code === "NO_CLINICAL_CONTENT") {
     dispatch({ type: "status", id, status: { phase: "unreadable" } });
     return null;
-  }
-  if (allowsStoredReading(outcome.code)) {
-    const extraction = await storedReading(document);
-    if (extraction) {
-      dispatch({
-        type: "status",
-        id,
-        status: { phase: "extracted", extraction },
-        model: STORED_READING_MODEL,
-        stored: true,
-      });
-      return { extraction, meta: metaFor(document, STORED_READING_MODEL) };
-    }
   }
   if (outcome.code === "API_KEY_MISSING") dispatch({ type: "needsKey" });
   dispatch({

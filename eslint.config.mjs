@@ -12,6 +12,7 @@ const config = tseslint.config(
       "playwright-report/**",
       "test-results/**",
       "public/**",
+      "tests/e2e/.generated/**",
       "next-env.d.ts",
       "**/*.mjs",
     ],

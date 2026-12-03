@@ -3,9 +3,8 @@ import { z } from "zod";
 
 import { AppError } from "@/lib/http/errors";
 
-// The specification names gemini-3.8-flash first. On the free tier only the lite model
-// answered reliably, so it leads. Each model has its own allowance. See
-// SPEC_DEVIATIONS.md.
+// On the free tier only the lite model answered reliably, so it leads. Each model has
+// its own allowance.
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 export const FALLBACK_MODEL = "gemini-3.8-flash";
 export const LAST_RESORT_MODEL = "gemini-3.1-flash-lite";

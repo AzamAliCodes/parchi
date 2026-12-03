@@ -34,7 +34,7 @@ export function priceIndex(table: PriceTable): PriceIndex {
 }
 
 function matched(entry: PriceListEntry): PriceMatch {
-  // The scheme caps its MRP at 50 percent of the branded average (section 7).
+  // The scheme caps its MRP at 50 percent of the branded average.
   return { kind: "matched", entry, estimatedBrandedPaise: entry.mrpPaise * 2 };
 }
 

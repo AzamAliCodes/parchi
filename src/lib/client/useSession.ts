@@ -5,7 +5,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { PreparedFile } from "@/lib/intake/prepare";
 import { prepareFile } from "@/lib/intake/prepare";
 
-import { browserTools, loadSampleFiles, renderTypedHistory } from "./browserTools";
+import { browserTools, renderTypedHistory } from "./browserTools";
 import { initialState, reducer } from "./session";
 
 export function useSession() {
@@ -66,19 +66,6 @@ export function useSession() {
     }
   }, []);
 
-  const addSamples = useCallback(async () => {
-    dispatch({ type: "preparing", by: 1 });
-    try {
-      const files = await loadSampleFiles();
-      dispatch({ type: "sample" });
-      void addFiles(files);
-    } catch {
-      dispatch({ type: "noticed", message: "Sample documents could not be loaded." });
-    } finally {
-      dispatch({ type: "preparing", by: -1 });
-    }
-  }, [addFiles]);
-
   const addTypedHistory = useCallback(
     async (history: string) => addFiles([await renderTypedHistory(history)]),
     [addFiles],
@@ -96,5 +83,5 @@ export function useSession() {
     };
   }, [hasDocuments]);
 
-  return { state, addFiles, addSamples, addTypedHistory, remove, build };
+  return { state, addFiles, addTypedHistory, remove, build };
 }

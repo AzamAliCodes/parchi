@@ -17,7 +17,7 @@ no prices.
 
 `scripts/source/` is gitignored. Keep a copy of the raw file elsewhere.
 
-The PIB annexure (31 Dec 2025) lists names and pack sizes but **no prices**, so it cannot
+The government's published annexure (31 Dec 2025) lists names and pack sizes but **no prices**, so it cannot
 be used on its own. Measured against names extracted from it, the parser understood about
 77 percent of rows. The rest are mostly injections and liquids quoted per volume (which
 a composition without a volume cannot price safely), non-drug products and complex

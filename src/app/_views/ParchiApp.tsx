@@ -8,9 +8,13 @@ import { FileDropZone } from "@/components/intake/FileDropZone";
 import { ProgressRail } from "@/components/intake/ProgressRail";
 import { VoiceRecorder } from "@/components/intake/VoiceRecorder";
 import { Button } from "@/components/ui/Button";
+import { ClayIcon } from "@/components/ui/ClayIcon";
 import { ErrorState } from "@/components/ui/ErrorState";
 import type { SessionDocument } from "@/lib/client/session";
 import { useSession } from "@/lib/client/useSession";
+
+import { HeroArt } from "./HeroArt";
+import { Steps } from "./Steps";
 
 // The record tree is fetched only once there is a record to show.
 const RecordView = dynamic(() => import("./RecordView").then((m) => m.RecordView));
@@ -54,13 +58,18 @@ export function ParchiApp() {
   }
 
   return (
-    <main className="flex flex-col gap-8 px-4 py-8">
-      <div className="no-print column flex flex-col gap-4">
+    <main className="flex flex-col gap-6 px-2 py-4 sm:px-4 sm:py-8">
+      <div className="no-print column sheet flex flex-col gap-4">
+        {empty ? <HeroArt /> : null}
         {state.result ? (
-          <p className="text-title">Parchi</p>
+          <p className="text-title flex items-center gap-2">
+            <ClayIcon kind="slip" /> Parchi
+          </p>
         ) : (
           <>
-            <h1 className="text-display">Parchi</h1>
+            <h1 className="text-display flex items-center gap-2">
+              <ClayIcon kind="slip" size={40} /> Parchi
+            </h1>
             <p>
               Add prescriptions, reports and a voice note. Get one record, cross-checked,
               with every fact traced to its source.
@@ -73,15 +82,7 @@ export function ParchiApp() {
           messages={state.notices}
           onFiles={(files) => void session.addFiles(files)}
         />
-        {empty ? (
-          <Button
-            variant="ghost"
-            className="self-start"
-            onClick={() => void session.addSamples()}
-          >
-            Try with sample documents
-          </Button>
-        ) : (
+        {empty ? null : (
           <ul aria-label="Documents" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {state.documents.map((d) => (
               <DocumentChip
@@ -97,6 +98,7 @@ export function ParchiApp() {
             ))}
           </ul>
         )}
+        {empty ? <Steps /> : null}
         {state.result ? null : (
           <VoiceRecorder
             disabled={state.building}
@@ -123,7 +125,6 @@ export function ParchiApp() {
         <RecordView
           result={state.result}
           documents={state.documents}
-          isSample={state.isSample}
           busy={state.building || adding || limited}
           onRetry={build}
         />

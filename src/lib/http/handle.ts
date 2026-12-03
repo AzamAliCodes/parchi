@@ -1,4 +1,4 @@
-// Cross-cutting rules shared by both routes (section 9).
+// Cross-cutting rules shared by both routes.
 import { ulid } from "ulidx";
 
 import { type AppErrorCode, errorMessage } from "@/domain/errors";

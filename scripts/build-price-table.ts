@@ -1,6 +1,6 @@
 // Run once: npm run build:prices -- 2025-12-31
 // The date is the "as of" date of the downloaded list. --accept-partial ships a table
-// below the 85 percent parse rate and states its coverage (section 24).
+// below the 85 percent parse rate and states its coverage.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { PriceTableSchema } from "../src/domain/schemas";

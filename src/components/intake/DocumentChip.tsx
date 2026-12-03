@@ -20,7 +20,11 @@ function Thumbnail({ document }: { readonly document: SourceDocument }) {
     return (
       // A local object URL: there is nothing for an image optimiser to do.
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={document.previewUrl} alt={alt} className="size-12 rounded object-cover" />
+      <img
+        src={document.previewUrl}
+        alt={alt}
+        className="size-12 rounded-xl object-cover"
+      />
     );
   }
   const Icon = document.kind === "pdf" ? FileText : Mic;
@@ -28,7 +32,8 @@ function Thumbnail({ document }: { readonly document: SourceDocument }) {
     <span
       role="img"
       aria-label={alt}
-      className="bg-sunken flex size-12 items-center justify-center rounded"
+      data-kind={document.kind}
+      className="file-tile flex size-12 items-center justify-center rounded-xl"
     >
       <Icon aria-hidden="true" size={20} />
     </span>
@@ -41,7 +46,7 @@ export function DocumentChip(props: Props) {
   return (
     <li
       data-phase={document.status.phase}
-      className={`chip bg-raised flex min-w-0 items-center gap-3 rounded border p-2 ${failed ? "border-contradicted" : "border-rule"}`}
+      className={`chip clay-card flex min-w-0 items-center gap-3 rounded-2xl border p-2 ${failed ? "border-contradicted" : "border-rule"}`}
     >
       <Thumbnail document={document} />
       <div className="min-w-0 flex-1">

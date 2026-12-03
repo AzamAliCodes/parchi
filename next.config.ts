@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Content-Security-Policy is set per request in src/middleware.ts because it carries
-// a nonce. See SPEC_DEVIATIONS.md, section 16.
+// a nonce.
 const securityHeaders = [
   {
     key: "Strict-Transport-Security",

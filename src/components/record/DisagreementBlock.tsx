@@ -14,7 +14,7 @@ export function DisagreementBlock({ disagreement, documents }: Props) {
         {disagreement.values.map(({ value, citation }) => (
           <li
             key={`${value}-${citation.documentId}`}
-            className="border-rule bg-raised rounded border p-2"
+            className="border-rule bg-raised rounded-xl border p-3"
           >
             <p>
               {value}

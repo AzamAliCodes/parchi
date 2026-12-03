@@ -50,7 +50,10 @@ export function EvidenceDrawer({ subject, citations, documents, children }: Prop
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
-        <button type="button" className="min-h-6 text-left underline">
+        <button
+          type="button"
+          className="fact-link text-ink min-h-6 text-left font-medium underline underline-offset-4"
+        >
           {children}
         </button>
       </Dialog.Trigger>

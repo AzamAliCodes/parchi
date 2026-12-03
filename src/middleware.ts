@@ -11,7 +11,7 @@ function policy(nonce: string, isDevelopment: boolean): string {
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${evaluation}`,
-    // "unsafe-inline" for styles is the one accepted relaxation (section 16): Next.js
+    // "unsafe-inline" for styles is the one accepted relaxation: Next.js
     // inlines critical CSS.
     "style-src 'self' 'unsafe-inline'",
     "connect-src 'self'",
@@ -36,5 +36,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|samples).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

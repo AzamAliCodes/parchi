@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-// A Zod schema over the subset of FHIR R4 the builder emits (section 8, tier one).
+// A Zod schema over the subset of FHIR R4 the builder emits .
 // It is not a substitute for the NRCeS validator.
 
 const Text = z.strictObject({ text: z.string().min(1) });
