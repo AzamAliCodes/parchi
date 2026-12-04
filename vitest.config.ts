@@ -28,16 +28,9 @@ export default defineConfig({
         // Types only.
         "src/domain/types.ts",
       ],
-      thresholds: {
-        "src/lib/reconcile/**": { branches: 95 },
-        "src/lib/pricing/**": { branches: 95 },
-        "src/lib/fhir/**": { branches: 95 },
-        "src/lib/safety/**": { branches: 95 },
-        "src/domain/**": { lines: 90 },
-        "src/lib/http/**": { lines: 85 },
-        "src/components/**": { lines: 70 },
-        "src/lib/client/**": { lines: 90 },
-      },
+      // One branch stays open: a defensive fallback in reconcile/index.ts that grouping
+      // never reaches.
+      thresholds: { lines: 100, statements: 100, functions: 100, branches: 99 },
     },
   },
 });

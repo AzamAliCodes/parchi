@@ -5,7 +5,7 @@ import { medicationKey } from "@/lib/reconcile/normalise";
 import { openQuestions } from "@/lib/reconcile/questions";
 import { findDisagreements } from "@/lib/reconcile/states";
 
-import { composition, extraction, medication, run } from "../fixtures/builders";
+import { composition, docId, extraction, medication, run } from "../fixtures/builders";
 
 describe("reconciliation edges", () => {
   it("keys a medicine with neither brand nor composition", () => {
@@ -55,5 +55,16 @@ describe("reconciliation edges", () => {
       priceListLoaded: true,
     });
     expect(questions).toContain("Part of a document could not be read: smudged");
+  });
+});
+
+describe("grouping edges", () => {
+  it("keeps facts made only of punctuation apart by their text", () => {
+    const fact = (n: number, text: string) => ({
+      text,
+      citation: { documentId: docId(n), snippet: text },
+    });
+    const record = run([extraction(1, { conditions: [fact(1, "—"), fact(1, "?")] })]);
+    expect(record.conditions.map((c) => c.text)).toEqual(["—", "?"]);
   });
 });

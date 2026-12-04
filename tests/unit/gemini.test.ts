@@ -187,3 +187,35 @@ describe("extractDocument", () => {
     expect(seen[0]).not.toHaveProperty("prompt");
   });
 });
+
+describe("extraction edges", () => {
+  it("keeps allergies and lab results, and accepts a few repeated snippets", () => {
+    const lab = {
+      analyte: "HbA1c",
+      valueAsWritten: "7.1",
+      unitAsWritten: "%",
+      referenceRangeAsWritten: null,
+      citation: { snippet: "HbA1c 7.1 %", locator: null },
+    };
+    const { extraction } = sanitise(
+      reply({
+        conditions: [fact("Asthma", "same"), fact("Gout", "same"), fact("Diabetes")],
+        allergies: [fact("Penicillin")],
+        labResults: [lab],
+      }),
+      docId(1),
+    );
+    expect(extraction.allergies).toHaveLength(1);
+    expect(extraction.labResults[0]?.citation.documentId).toBe(docId(1));
+  });
+
+  it("gives a model past the fixed limits the time that remains", async () => {
+    const { client, seen } = fake(new Error("a"), new Error("b"), new Error("c"), good);
+    const result = await extractDocument(
+      { client, models: ["a", "b", "c", "d", "e"] },
+      input,
+    );
+    expect(result.model).toBe("d");
+    expect(seen).toHaveLength(4);
+  });
+});

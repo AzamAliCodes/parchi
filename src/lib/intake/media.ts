@@ -32,7 +32,7 @@ export function isAcceptedMime(mime: string): mime is AcceptedMime {
 
 /** Browsers and operating systems report several names for the same container. */
 export function normaliseMime(mime: string): string {
-  const base = (mime.split(";")[0] ?? "").trim().toLowerCase();
+  const base = mime.replace(/;.*$/s, "").trim().toLowerCase();
   const aliases: Record<string, string> = {
     "audio/x-wav": "audio/wav",
     "audio/wave": "audio/wav",

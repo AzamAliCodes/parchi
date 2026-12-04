@@ -136,3 +136,20 @@ describe("FHIR bundle", () => {
     ).toThrow(/no document/);
   });
 });
+
+describe("FHIR patient", () => {
+  it("carries an agreed name without a sex", () => {
+    const built = buildFhirBundle(
+      run([
+        extraction(1, {
+          patientHints: { name: "A Kumar", ageText: null, sex: null },
+          medications: [medication(1)],
+        }),
+      ]),
+      options,
+    );
+    const patient = built.entry.find((e) => e.resource.resourceType === "Patient");
+    expect(patient?.resource).toMatchObject({ name: [{ text: "A Kumar" }] });
+    expect(patient?.resource).not.toHaveProperty("gender");
+  });
+});

@@ -14,7 +14,6 @@ const config = tseslint.config(
       "public/**",
       "tests/e2e/.generated/**",
       "next-env.d.ts",
-      "**/*.mjs",
     ],
   },
   ...compat.extends("next/core-web-vitals"),
@@ -39,7 +38,7 @@ const config = tseslint.config(
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/env.ts"],
+    ignores: ["src/lib/env.ts", "src/lib/mode.ts"],
     rules: {
       "no-console": "error",
       "no-restricted-properties": [

@@ -11,7 +11,15 @@ import { clientIp, createLimiter } from "@/lib/http/rateLimit";
 import { createReconcileHandler } from "@/lib/http/reconcileHandler";
 import { normaliseMime, sniffMime } from "@/lib/intake/media";
 
-import { allFixtures, docId, sourceDocument, testTable } from "../fixtures/builders";
+import {
+  allFixtures,
+  composition,
+  docId,
+  extraction,
+  medication,
+  sourceDocument,
+  testTable,
+} from "../fixtures/builders";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
 const reply = JSON.stringify({
@@ -345,5 +353,91 @@ describe("environment", () => {
     expect(requireApiKey()).toBe("k");
     if (before === undefined) delete process.env["GEMINI_API_KEY"];
     else process.env["GEMINI_API_KEY"] = before;
+  });
+});
+
+describe("route edges", () => {
+  async function onePagePdf() {
+    const document = await PDFDocument.create();
+    document.addPage();
+    return document.save();
+  }
+
+  it("reads a PDF, notes a model fallback and counts dropped advice", async () => {
+    const advice = JSON.stringify({
+      ...JSON.parse(reply),
+      allergies: [
+        { text: "You should take rest", citation: { snippet: "x", locator: null } },
+      ],
+    });
+    let calls = 0;
+    const flaky: GeminiClient = {
+      generate: () =>
+        calls++ === 0
+          ? Promise.reject(Object.assign(new Error("busy"), { status: 503 }))
+          : Promise.resolve({ text: advice }),
+    };
+    const response = await extractRoute(() => flaky)(
+      upload({ bytes: await onePagePdf(), type: "application/pdf", kind: "pdf" }),
+    );
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      meta: { model: "fallback", truncatedPages: 0 },
+    });
+  });
+
+  it("refuses a request with no content type", async () => {
+    const response = await extractRoute()(
+      new Request("http://localhost/api/extract", {
+        method: "POST",
+        headers: { host: "localhost" },
+      }),
+    );
+    await expect(response.json()).resolves.toMatchObject({ code: "INVALID_REQUEST" });
+  });
+
+  it("marks a document without an extraction unreadable and flags other strengths", async () => {
+    const lone = extraction(1, {
+      medications: [
+        medication(1, { proposedComposition: composition("amlodipine", 10) }),
+      ],
+    });
+    const [first, second] = documents;
+    const response = await reconcileRoute()(
+      post({ extractions: [lone], documents: [first, second] }),
+    );
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      meta: { listedAtOtherStrengths: [expect.any(String)] },
+      record: { documents: [{}, { status: { phase: "unreadable" } }] },
+    });
+  });
+
+  it("reconciles a record with no medicines", async () => {
+    const factsOnly = { ...allFixtures[0], medications: [] };
+    const response = await reconcileRoute()(
+      post({ extractions: [factsOnly], documents: documents.slice(0, 1) }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("keeps a recent caller's bucket when sweeping idle ones", () => {
+    let time = 0;
+    const limiter = createLimiter(30, () => time);
+    limiter.take("idle");
+    time += 25 * 60 * 1000;
+    limiter.take("recent");
+    time += 10 * 60 * 1000;
+    limiter.take("third");
+    expect(limiter.size()).toBe(2);
+  });
+
+  it("reports a password-protected PDF as locked", async () => {
+    const document = await PDFDocument.create();
+    document.addPage();
+    document.context.trailerInfo.Encrypt = document.context.obj({});
+    await expect(preparePdf(await document.save())).rejects.toMatchObject({
+      code: "PDF_LOCKED",
+    });
   });
 });

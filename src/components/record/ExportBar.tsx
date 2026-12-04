@@ -29,9 +29,13 @@ export function ExportBar({ record, fhirBundle }: Props) {
     <>
       <Button
         disabled={disabled}
-        onClick={() => {
-          if (fhirBundle) downloadJson("parchi-fhir-bundle.json", fhirBundle);
-        }}
+        onClick={
+          fhirBundle
+            ? () => {
+                downloadJson("parchi-fhir-bundle.json", fhirBundle);
+              }
+            : undefined
+        }
       >
         <Download aria-hidden="true" size={16} /> Download FHIR
       </Button>

@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { readEnv } from "@/lib/env";
+import { isDevelopment } from "@/lib/mode";
 
 // The App Router emits inline scripts, so "script-src 'self'" alone would stop the page
 // hydrating. A per-request nonce keeps inline injection blocked.
@@ -26,7 +26,7 @@ function policy(nonce: string, isDevelopment: boolean): string {
 
 export function middleware(request: NextRequest): NextResponse {
   const nonce = btoa(crypto.randomUUID());
-  const value = policy(nonce, readEnv().isDevelopment);
+  const value = policy(nonce, isDevelopment());
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", value);

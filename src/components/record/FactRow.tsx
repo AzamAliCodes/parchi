@@ -64,8 +64,8 @@ function Subject({ subject, detail, citations, index }: Props) {
   );
 }
 
+// Rendered only for a fact whose sources differ.
 function Differences({ state, disagreements = [], index }: Props) {
-  if (disagreements.length === 0) return null;
   const blocks = disagreements.map((d) => (
     <DisagreementBlock key={d.attribute} disagreement={d} index={index} />
   ));
