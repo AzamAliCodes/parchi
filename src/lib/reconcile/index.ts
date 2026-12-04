@@ -1,11 +1,6 @@
 // The verification engine. Pure, synchronous and total: no model, I/O, randomness or
 // clock. The only time value is passed in.
-import {
-  ReconciledFactSchema,
-  ReconciledLabResultSchema,
-  ReconciledMedicationSchema,
-  ReconciledRecordSchema,
-} from "@/domain/schemas";
+import { ReconciledRecordSchema } from "@/domain/schemas";
 import type {
   Composition,
   ExtractedFact,
@@ -75,7 +70,7 @@ function reconcileMedication(
   const contradicted = verification === "contradicted";
   const composition = contradicted ? null : members[0].proposedComposition;
   const baseKey = medicationKey(members[0]);
-  return ReconciledMedicationSchema.parse({
+  return {
     key: contradicted ? `${baseKey}|contradicted` : baseKey,
     displayName: displayName(members, contradicted),
     composition,
@@ -90,19 +85,19 @@ function reconcileMedication(
     priceMatch: contradicted
       ? { kind: "no_match", reason: "ambiguous" }
       : matchPrice(composition),
-  });
+  };
 }
 
 function reconcileFacts(items: readonly ExtractedFact[]): ReconciledFact[] {
   const groups = groupBy(items, (f) => canonicalText(f.text) || f.text);
   return [...groups.entries()].map(([key, members]) => {
     const citations = onePerDocument(members.map((m) => m.citation));
-    return ReconciledFactSchema.parse({
+    return {
       key,
       text: members[0].text,
       verification: settledState(citations),
       citations,
-    });
+    };
   });
 }
 
@@ -119,7 +114,7 @@ function reconcileLabs(items: readonly ExtractedLabResult[]): ReconciledLabResul
   return [...groupBy(items, labKey).entries()].map(([key, members]) => {
     const citations = onePerDocument(members.map((m) => m.citation));
     const [first] = members;
-    return ReconciledLabResultSchema.parse({
+    return {
       key,
       analyte: first.analyte,
       valueAsWritten: first.valueAsWritten,
@@ -127,10 +122,11 @@ function reconcileLabs(items: readonly ExtractedLabResult[]): ReconciledLabResul
       referenceRangeAsWritten: first.referenceRangeAsWritten,
       verification: settledState(citations),
       citations,
-    });
+    };
   });
 }
 
+/** Totals over the medicines that matched the price list, in integer paise. */
 export function summariseSavings(
   medications: readonly ReconciledMedication[],
 ): SavingsSummary {
@@ -151,6 +147,11 @@ export function summariseSavings(
 
 const STATE_ORDER = { contradicted: 0, corroborated: 1, single_source: 2 } as const;
 
+/**
+ * Builds the record from per-document extractions. The result is validated once, as a
+ * whole, against the record schema, which enforces every invariant: a citation on every
+ * fact, two documents for "corroborated", a disagreement for "contradicted".
+ */
 export function reconcile(input: ReconcileInput): ReconciledRecord {
   const { extractions, documents } = input;
   const medications = groupMedications(extractions.flatMap((e) => e.medications))

@@ -6,6 +6,7 @@ import { listedAtOtherStrength, matchPrice } from "@/lib/pricing/match";
 import { reconcile } from "@/lib/reconcile";
 import { scrubAdvisory } from "@/lib/safety/scrub";
 
+import { readBodyCapped } from "./body";
 import { AppError } from "./errors";
 import { errorResponse, handle, json } from "./handle";
 import type { Limiter } from "./rateLimit";
@@ -22,10 +23,7 @@ export interface ReconcileHandlerDeps {
 const MAX_BODY = 2 * 1024 * 1024;
 
 async function readRequest(request: Request): Promise<ReconcileRequest> {
-  const body = await request.text();
-  if (body.length > MAX_BODY) {
-    throw new AppError("UPLOAD_TOO_LARGE", 413, "Request body too large.");
-  }
+  const body = new TextDecoder().decode(await readBodyCapped(request, MAX_BODY));
   let parsed: ReconcileRequest;
   try {
     const raw: unknown = JSON.parse(body);
@@ -46,8 +44,9 @@ async function readRequest(request: Request): Promise<ReconcileRequest> {
 }
 
 function toSourceDocuments(input: ReconcileRequest): SourceDocument[] {
+  const byDocument = new Map(input.extractions.map((e) => [e.documentId, e]));
   return input.documents.map((meta) => {
-    const extraction = input.extractions.find((e) => e.documentId === meta.id);
+    const extraction = byDocument.get(meta.id);
     return {
       id: meta.id,
       kind: meta.kind,
@@ -66,6 +65,7 @@ function otherStrengths(record: ReconciledRecord, table: PriceTable): string[] {
   );
 }
 
+/** POST /api/reconcile: extractions in, record and FHIR bundle out. No model call. */
 export function createReconcileHandler(deps: ReconcileHandlerDeps) {
   const options = {
     route: "reconcile",

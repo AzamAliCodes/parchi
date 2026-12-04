@@ -20,8 +20,9 @@ export default defineConfig({
       provider: "v8",
       include: ["src/lib/**", "src/domain/**", "src/components/**"],
       exclude: [
-        // Browser wiring, exercised by the Playwright suite.
-        "src/lib/client/**",
+        // Canvas, audio and the React session hook: exercised by the Playwright suite.
+        "src/lib/client/browserTools.ts",
+        "src/lib/client/useSession.ts",
         "src/lib/image/downscale.worker.ts",
         "src/lib/image/downscaleImage.ts",
         // Types only.
@@ -35,6 +36,7 @@ export default defineConfig({
         "src/domain/**": { lines: 90 },
         "src/lib/http/**": { lines: 85 },
         "src/components/**": { lines: 70 },
+        "src/lib/client/**": { lines: 90 },
       },
     },
   },

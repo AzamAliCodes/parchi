@@ -25,6 +25,7 @@ export const MAX_DOCUMENTS = 10;
 export const MAX_AUDIO_SECONDS = 120;
 export const MAX_PDF_PAGES = 10;
 
+/** True for the media types the extract route accepts. */
 export function isAcceptedMime(mime: string): mime is AcceptedMime {
   return Object.hasOwn(MIME_KINDS, mime);
 }

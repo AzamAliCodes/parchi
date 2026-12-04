@@ -15,6 +15,7 @@
     color: #000;
   }
 
+  .skip-link,
   .no-print,
   button:not(.record th button):not(.record li button),
   nextjs-portal {

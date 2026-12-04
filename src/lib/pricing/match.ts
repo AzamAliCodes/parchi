@@ -12,6 +12,7 @@ interface PriceIndex {
 
 const cache = new WeakMap<PriceTable, PriceIndex>();
 
+/** Lookup tables for a price table, built once and cached per table. */
 export function priceIndex(table: PriceTable): PriceIndex {
   const cached = cache.get(table);
   if (cached) return cached;
@@ -38,6 +39,7 @@ function matched(entry: PriceListEntry): PriceMatch {
   return { kind: "matched", entry, estimatedBrandedPaise: entry.mrpPaise * 2 };
 }
 
+/** An exact composition match, or the reason there is none. Never guesses. */
 export function matchPrice(c: Composition | null, table: PriceTable): PriceMatch {
   if (!c) return { kind: "no_match", reason: "composition_unknown" };
   const hits = priceIndex(table).exact.get(compositionKey(c)) ?? [];

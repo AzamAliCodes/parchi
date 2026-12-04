@@ -112,6 +112,7 @@ export const ERROR_COPY: Readonly<Record<AppErrorCode, ErrorCopy>> = {
   INTERNAL: copy("error", "Something went wrong on our side.", "Retry", true),
 };
 
+/** The fixed, user-facing copy for an error, with any wait time filled in. */
 export function errorMessage(code: AppErrorCode, retryAfterSeconds?: number): string {
   return ERROR_COPY[code].message.replace("{n}", String(retryAfterSeconds ?? 60));
 }

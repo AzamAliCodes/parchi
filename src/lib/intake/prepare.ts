@@ -37,6 +37,7 @@ export interface Existing {
   readonly hashes: ReadonlySet<string>;
 }
 
+/** Hex SHA-256 of the file, used to refuse a duplicate upload. */
 export async function contentHash(bytes: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join(
@@ -44,14 +45,32 @@ export async function contentHash(bytes: ArrayBuffer): Promise<string> {
   );
 }
 
+const ENCRYPT_MARKER = new TextEncoder().encode("/Encrypt");
+
+/** True if the bytes contain `needle`. Scans in place, with no decoded copy. */
+export function containsBytes(haystack: Uint8Array, needle: Uint8Array): boolean {
+  const [first] = needle;
+  if (first === undefined) return true;
+  const last = haystack.length - needle.length;
+  for (let at = haystack.indexOf(first); at !== -1 && at <= last;) {
+    let offset = 1;
+    while (offset < needle.length && haystack[at + offset] === needle[offset])
+      offset += 1;
+    if (offset === needle.length) return true;
+    at = haystack.indexOf(first, at + 1);
+  }
+  return false;
+}
+
 function isEncryptedPdf(bytes: Uint8Array): boolean {
-  return new TextDecoder("latin1").decode(bytes).includes("/Encrypt");
+  return containsBytes(bytes, ENCRYPT_MARKER);
 }
 
 function isHeic(file: File): boolean {
   return /\.(?:heic|heif)$/i.test(file.name) || /hei[cf]/.test(file.type);
 }
 
+/** Validates, shrinks and identifies one file before upload. */
 export async function prepareFile(
   file: File,
   existing: Existing,

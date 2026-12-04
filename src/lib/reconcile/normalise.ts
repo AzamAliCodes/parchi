@@ -46,6 +46,7 @@ export function canonicalText(raw: string): string {
     .trim();
 }
 
+/** Canonical text with one allowlisted salt suffix removed. */
 export function canonicalIngredient(raw: string): string {
   const words = canonicalText(raw).split(" ");
   const last = words.at(-1);
@@ -87,11 +88,13 @@ export function toBaseStrength(value: number, unit: StrengthUnit): BaseStrength 
   return { value, unit };
 }
 
+/** The exact-match key: ingredient, strength in a base unit, and form. */
 export function compositionKey(c: Composition): string {
   const base = toBaseStrength(c.strengthValue, c.strengthUnit);
   return [canonicalIngredient(c.ingredient), base.value, base.unit, c.form].join("|");
 }
 
+/** A key for one medicine: its composition, or its brand when none is known. */
 export function medicationKey(m: ExtractedMedication): string {
   if (m.proposedComposition) return compositionKey(m.proposedComposition);
   return `brand:${canonicalBrand(m.brandNameAsWritten ?? "")}`;

@@ -43,6 +43,7 @@ export function modelChain(): ModelChain {
   return [primaryModel, primaryModel, ...rest];
 }
 
+/** The Gemini key, or an API_KEY_MISSING error the client turns into setup steps. */
 export function requireApiKey(): string {
   const key = readEnv().geminiApiKey;
   if (!key) throw new AppError("API_KEY_MISSING", 503, "GEMINI_API_KEY is not set.");

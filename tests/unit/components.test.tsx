@@ -18,6 +18,7 @@ import { DISCLAIMER, SAVINGS_CAVEAT } from "@/domain/safetyCopy";
 import type { SourceDocument } from "@/domain/types";
 import { recordJson } from "@/lib/client/exporting";
 import { initialState, reducer } from "@/lib/client/session";
+import { indexDocuments } from "@/lib/present/documents";
 import { instructionText, phaseLabel, priceStatus } from "@/lib/present/labels";
 import { patientLines } from "@/lib/present/patient";
 
@@ -58,7 +59,9 @@ function row(medication: NonNullable<typeof matched>) {
           price={priceStatus(medication, meta)}
           state={medication.verification}
           citations={medication.citations}
-          documents={record.documents.map((d) => ({ ...d, previewUrl: "blob:x" }))}
+          index={indexDocuments(
+            record.documents.map((d) => ({ ...d, previewUrl: "blob:x" })),
+          )}
           disagreements={medication.disagreements}
         />
       </tbody>
@@ -101,7 +104,7 @@ describe("medicine rows", () => {
           citations={[
             { documentId: sourceDocument(1).id, snippet: "asthma", locator: "0:09" },
           ]}
-          documents={[withStatus({ phase: "queued" }, kind)]}
+          index={indexDocuments([withStatus({ phase: "queued" }, kind)])}
         />
       </ul>,
     );

@@ -17,10 +17,11 @@ export const ADVISORY_TERMS = [
 const CONSULT_PATTERN =
   /\b(?:please consult|consult (?:a|an|your|the|with|immediately|urgently))\b/;
 
+// Compiled once: this runs on every free-text field of every reply.
+const TERMS_PATTERN = new RegExp(`\\b(?:${ADVISORY_TERMS.join("|")})\\b`);
+
+/** True if the text gives advice rather than transcribing it. */
 export function containsAdvisoryLanguage(text: string): boolean {
   const normalised = text.toLowerCase().replace(/\s+/g, " ");
-  return (
-    ADVISORY_TERMS.some((term) => new RegExp(`\\b${term}\\b`).test(normalised)) ||
-    CONSULT_PATTERN.test(normalised)
-  );
+  return TERMS_PATTERN.test(normalised) || CONSULT_PATTERN.test(normalised);
 }

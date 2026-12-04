@@ -6,6 +6,7 @@ import { canonicalBrand, canonicalIngredient, medicationKey } from "./normalise"
 
 export type Group<T> = [T, ...T[]];
 
+/** Groups items by key, preserving first-seen order. */
 export function groupBy<T>(
   items: readonly T[],
   keyOf: (item: T) => string,

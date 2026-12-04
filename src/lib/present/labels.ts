@@ -3,18 +3,18 @@ import type { ReconcileMeta } from "@/domain/api";
 import { ERROR_COPY, errorMessage } from "@/domain/errors";
 import { formatPaise } from "@/domain/money";
 import type {
-  Citation,
   DocumentStatus,
   ReconciledMedication,
-  SourceDocument,
   VerificationState,
 } from "@/domain/types";
 
+/** The short badge text for a verification state. */
 export function verificationLabel(state: VerificationState, sources: number): string {
   if (state === "contradicted") return "Sources disagree";
   return `${sources} ${sources === 1 ? "source" : "sources"}`;
 }
 
+/** What a screen reader announces for a fact and its state. */
 export function announcement(
   subject: string,
   state: VerificationState,
@@ -25,6 +25,7 @@ export function announcement(
   return `${subject}, from 1 source`;
 }
 
+/** The price column: a matched price, or why there is none. */
 export function priceStatus(
   medication: ReconciledMedication,
   meta: ReconcileMeta | null,
@@ -48,6 +49,7 @@ export function priceStatus(
     : "Not in the government generic list";
 }
 
+/** Frequencies and durations exactly as written, without repeats. */
 export function instructionText(medication: ReconciledMedication): string {
   const written = medication.instructions.flatMap((i) => {
     const text = [i.frequencyAsWritten, i.durationAsWritten].filter(Boolean).join(", ");
@@ -56,17 +58,7 @@ export function instructionText(medication: ReconciledMedication): string {
   return [...new Set(written)].join(" | ");
 }
 
-/** Reference numbers for print, in document order. */
-export function sourceNumbers(
-  citations: readonly Citation[],
-  documents: readonly SourceDocument[],
-): number[] {
-  const numbers = citations.map(
-    (c) => documents.findIndex((d) => d.id === c.documentId) + 1,
-  );
-  return [...new Set(numbers.filter((n) => n > 0))].sort((a, b) => a - b);
-}
-
+/** The status line shown on a document chip. */
 export function phaseLabel(status: DocumentStatus, retryAfterSeconds?: number): string {
   switch (status.phase) {
     case "queued":
@@ -82,10 +74,12 @@ export function phaseLabel(status: DocumentStatus, retryAfterSeconds?: number): 
   }
 }
 
+/** True if a failed document can be retried. */
 export function canRetry(status: DocumentStatus): boolean {
   return status.phase === "failed" && ERROR_COPY[status.error].retryable;
 }
 
+/** A file size in KB or MB. */
 export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

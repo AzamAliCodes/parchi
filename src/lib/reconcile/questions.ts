@@ -17,6 +17,7 @@ export interface QuestionInput {
   readonly priceListLoaded: boolean;
 }
 
+/** The questions a reader must settle before relying on the record, in fixed copy. */
 export function openQuestions(input: QuestionInput): string[] {
   const { extractions, documents, medications } = input;
   const questions: string[] = [];
@@ -41,10 +42,10 @@ export function openQuestions(input: QuestionInput): string[] {
     questions.push(NO_ALLERGY_QUESTION);
   }
 
+  const filenames = new Map(documents.map((d) => [d.id, d.filename]));
   for (const extraction of extractions) {
     if (extraction.legibilityNote === null) continue;
-    const document = documents.find((d) => d.id === extraction.documentId);
-    const filename = document?.filename ?? "a document";
+    const filename = filenames.get(extraction.documentId) ?? "a document";
     questions.push(`Part of ${filename} could not be read: ${extraction.legibilityNote}`);
   }
 

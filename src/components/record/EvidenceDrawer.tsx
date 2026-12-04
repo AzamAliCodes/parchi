@@ -6,11 +6,12 @@ import { type ReactNode, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import type { Citation, SourceDocument } from "@/domain/types";
+import type { DocumentIndex } from "@/lib/present/documents";
 
 interface Props {
   readonly subject: string;
   readonly citations: readonly Citation[];
-  readonly documents: readonly SourceDocument[];
+  readonly index: DocumentIndex;
   readonly children: ReactNode;
 }
 
@@ -34,6 +35,7 @@ function Preview({ document }: { readonly document: SourceDocument | undefined }
       <img
         src={document.previewUrl}
         alt={`The original document ${document.filename}`}
+        decoding="async"
         className="border-rule w-full rounded border"
         onLoad={() => {
           setState("ready");
@@ -46,7 +48,8 @@ function Preview({ document }: { readonly document: SourceDocument | undefined }
   );
 }
 
-export function EvidenceDrawer({ subject, citations, documents, children }: Props) {
+/** The source text and original document behind a fact, in a side drawer. */
+export function EvidenceDrawer({ subject, citations, index, children }: Props) {
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
@@ -72,7 +75,7 @@ export function EvidenceDrawer({ subject, citations, documents, children }: Prop
             </Dialog.Close>
           </div>
           {citations.map((citation) => {
-            const document = documents.find((d) => d.id === citation.documentId);
+            const document = index.byId.get(citation.documentId);
             return (
               <section key={citation.documentId} className="flex flex-col gap-2">
                 <h3 className="text-label">

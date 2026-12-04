@@ -4,13 +4,16 @@ import { FactRow } from "@/components/record/FactRow";
 import { ClayIcon, type ClayKind } from "@/components/ui/ClayIcon";
 import type { ReconcileMeta } from "@/domain/api";
 import type { ReconciledFact, ReconciledRecord } from "@/domain/types";
+import type { DocumentIndex } from "@/lib/present/documents";
 import { instructionText, priceStatus } from "@/lib/present/labels";
 
 export function Medications({
   record,
+  index,
   meta,
 }: {
   readonly record: ReconciledRecord;
+  readonly index: DocumentIndex;
   readonly meta: ReconcileMeta | null;
 }) {
   return (
@@ -39,7 +42,7 @@ export function Medications({
                 price={priceStatus(m, meta)}
                 state={m.verification}
                 citations={m.citations}
-                documents={record.documents}
+                index={index}
                 disagreements={m.disagreements}
               />
             ))}
@@ -55,13 +58,13 @@ export function Facts({
   icon,
   empty,
   facts,
-  record,
+  index,
 }: {
   readonly title: string;
   readonly icon: ClayKind;
   readonly empty: string;
   readonly facts: readonly ReconciledFact[];
-  readonly record: ReconciledRecord;
+  readonly index: DocumentIndex;
 }) {
   return (
     <section className="flex flex-col gap-2">
@@ -79,7 +82,7 @@ export function Facts({
               subject={fact.text}
               state={fact.verification}
               citations={fact.citations}
-              documents={record.documents}
+              index={index}
             />
           ))}
         </ul>
@@ -88,7 +91,13 @@ export function Facts({
   );
 }
 
-export function Labs({ record }: { readonly record: ReconciledRecord }) {
+export function Labs({
+  record,
+  index,
+}: {
+  readonly record: ReconciledRecord;
+  readonly index: DocumentIndex;
+}) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-title flex items-center gap-2">
@@ -110,7 +119,7 @@ export function Labs({ record }: { readonly record: ReconciledRecord }) {
               }
               state={lab.verification}
               citations={lab.citations}
-              documents={record.documents}
+              index={index}
             />
           ))}
         </ul>

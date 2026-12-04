@@ -6,6 +6,7 @@ import { MAX_AUDIO_SECONDS, normaliseMime } from "@/lib/intake/media";
 
 type RecorderState = "idle" | "recording" | "done" | "unavailable";
 
+/** Microphone recording, stopped automatically at the two-minute limit. */
 export function useRecorder(onRecording: (file: File) => void) {
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);

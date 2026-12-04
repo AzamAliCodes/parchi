@@ -1,14 +1,11 @@
 "use client";
 
 import { CircleCheck, Contrast, TriangleAlert } from "lucide-react";
+import { memo } from "react";
 
-import type {
-  Citation,
-  Disagreement,
-  SourceDocument,
-  VerificationState,
-} from "@/domain/types";
-import { announcement, sourceNumbers, verificationLabel } from "@/lib/present/labels";
+import type { Citation, Disagreement, VerificationState } from "@/domain/types";
+import { type DocumentIndex, sourceNumbers } from "@/lib/present/documents";
+import { announcement, verificationLabel } from "@/lib/present/labels";
 
 import { DisagreementBlock } from "./DisagreementBlock";
 import { EvidenceDrawer } from "./EvidenceDrawer";
@@ -21,7 +18,7 @@ interface Props {
   readonly price?: string | undefined;
   readonly state: VerificationState;
   readonly citations: readonly Citation[];
-  readonly documents: readonly SourceDocument[];
+  readonly index: DocumentIndex;
   readonly disagreements?: readonly Disagreement[] | undefined;
 }
 
@@ -55,22 +52,22 @@ function Badge({
   );
 }
 
-function Subject({ subject, detail, citations, documents }: Props) {
+function Subject({ subject, detail, citations, index }: Props) {
   return (
     <>
-      <EvidenceDrawer subject={subject} citations={citations} documents={documents}>
+      <EvidenceDrawer subject={subject} citations={citations} index={index}>
         {subject}
       </EvidenceDrawer>
-      <sup className="print-only">[{sourceNumbers(citations, documents).join(",")}]</sup>
+      <sup className="print-only">[{sourceNumbers(citations, index).join(",")}]</sup>
       {detail ? <span className="text-meta text-ink-muted block">{detail}</span> : null}
     </>
   );
 }
 
-function Differences({ state, disagreements = [], documents }: Props) {
+function Differences({ state, disagreements = [], index }: Props) {
   if (disagreements.length === 0) return null;
   const blocks = disagreements.map((d) => (
-    <DisagreementBlock key={d.attribute} disagreement={d} documents={documents} />
+    <DisagreementBlock key={d.attribute} disagreement={d} index={index} />
   ));
   // A conflict the reader must open is a conflict they will miss.
   return (
@@ -83,7 +80,9 @@ function Differences({ state, disagreements = [], documents }: Props) {
   );
 }
 
-export function FactRow(props: Props) {
+/** One fact with its verification badge and a link to its evidence. Memoised: a record
+ *  re-renders as a whole, but its rows only change when their own data does. */
+export const FactRow = memo(function FactRow(props: Props) {
   if (props.as === "item") {
     return (
       <li className="border-rule flex flex-wrap items-start justify-between gap-2 border-b py-2">
@@ -118,4 +117,4 @@ export function FactRow(props: Props) {
       ) : null}
     </>
   );
-}
+});

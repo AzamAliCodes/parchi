@@ -23,6 +23,7 @@ const UNIT_LABEL: Record<Composition["strengthUnit"], string> = {
   percent: "%",
 };
 
+/** A strength as a reader would write it, such as "5 mg". */
 export function strengthLabel(c: Composition): string {
   return `${c.strengthValue} ${UNIT_LABEL[c.strengthUnit]}`;
 }
@@ -55,6 +56,7 @@ function observe(
   );
 }
 
+/** Every attribute on which the members of a group differ, with each value cited. */
 export function findDisagreements(
   members: readonly ExtractedMedication[],
 ): Disagreement[] {
@@ -93,21 +95,23 @@ export function findDisagreements(
   ].filter((d) => d !== null);
 }
 
+/** Corroborated across two or more documents, otherwise single source. */
 export function settledState(
   citations: readonly Citation[],
 ): Exclude<VerificationState, "contradicted"> {
-  // Rule 2: citations spanning two or more distinct documents corroborate.
+  // Citations spanning two or more distinct documents corroborate each other.
   if (new Set(citations.map((c) => c.documentId)).size >= 2) return "corroborated";
-  // Rule 3: otherwise the fact has a single source.
+  // Otherwise the fact rests on a single source.
   return "single_source";
 }
 
+/** The verification state of a medicine group. */
 export function assignState(
   disagreements: readonly Disagreement[],
   citations: readonly Citation[],
 ): VerificationState {
-  // Rule 1: disagreement on strength, unit, form or ingredient wins.
-  // Rule 4: a differing frequency is surfaced but never decides the state,
+  // Disagreement on strength, unit, form or ingredient always wins. A differing
+  // frequency is surfaced but never decides the state,
   // because one drug legitimately appears at different frequencies over time.
   if (disagreements.some((d) => d.attribute !== "frequency")) return "contradicted";
   return settledState(citations);

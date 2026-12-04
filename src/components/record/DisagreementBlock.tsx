@@ -1,12 +1,13 @@
-import type { Disagreement, SourceDocument } from "@/domain/types";
-import { sourceNumbers } from "@/lib/present/labels";
+import type { Disagreement } from "@/domain/types";
+import { type DocumentIndex, sourceNumbers } from "@/lib/present/documents";
 
 interface Props {
   readonly disagreement: Disagreement;
-  readonly documents: readonly SourceDocument[];
+  readonly index: DocumentIndex;
 }
 
-export function DisagreementBlock({ disagreement, documents }: Props) {
+/** Every value the documents give for one attribute, side by side with its source. */
+export function DisagreementBlock({ disagreement, index }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-label">Documents differ on {disagreement.attribute}</p>
@@ -19,11 +20,11 @@ export function DisagreementBlock({ disagreement, documents }: Props) {
             <p>
               {value}
               <sup className="print-only">
-                [{sourceNumbers([citation], documents).join(",")}]
+                [{sourceNumbers([citation], index).join(",")}]
               </sup>
             </p>
             <p className="text-meta text-ink-muted">
-              {documents.find((d) => d.id === citation.documentId)?.filename}
+              {index.byId.get(citation.documentId)?.filename}
             </p>
             <pre className="text-mono font-mono whitespace-pre-wrap">
               {citation.snippet}

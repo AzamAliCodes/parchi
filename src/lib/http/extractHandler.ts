@@ -12,6 +12,7 @@ import {
 } from "@/lib/intake/media";
 import { log } from "@/lib/log";
 
+import { readBodyCapped } from "./body";
 import { AppError, upstreamStatus } from "./errors";
 import { handle, json } from "./handle";
 import { preparePdf } from "./pdf";
@@ -30,11 +31,10 @@ const MAX_BODY = SIZE_LIMITS.audio + 64 * 1024;
 const invalid = (message: string) => new AppError("INVALID_REQUEST", 400, message);
 
 async function readForm(request: Request): Promise<FormData> {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) {
-    throw new AppError("UPLOAD_TOO_LARGE", 413, "Request body too large.");
-  }
+  const body = await readBodyCapped(request, MAX_BODY);
+  const type = request.headers.get("content-type") ?? "";
   try {
-    return await request.formData();
+    return await new Response(body, { headers: { "content-type": type } }).formData();
   } catch (error) {
     throw new AppError("INVALID_REQUEST", 400, "Expected multipart form data.", error);
   }
@@ -47,6 +47,7 @@ interface Upload {
   readonly bytes: Uint8Array;
 }
 
+/** Validates the multipart upload: fields, declared type, size and magic bytes. */
 export async function readUpload(request: Request): Promise<Upload> {
   const form = await readForm(request);
   const names = [...form.keys()].sort().join(",");
@@ -75,6 +76,7 @@ export async function readUpload(request: Request): Promise<Upload> {
   return { documentId: documentId.data, kind: kind.data, mimeType, bytes };
 }
 
+/** POST /api/extract: one document in, one validated extraction out. */
 export function createExtractHandler(deps: ExtractHandlerDeps) {
   const options = {
     route: "extract",

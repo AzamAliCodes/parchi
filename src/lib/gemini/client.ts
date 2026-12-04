@@ -23,6 +23,7 @@ export interface GeminiClient {
   generate(request: GeminiRequest): Promise<GeminiReply>;
 }
 
+/** A Gemini client asking for strict JSON, with the document attached as media. */
 export function createGeminiClient(apiKey: string): GeminiClient {
   const ai = new GoogleGenAI({ apiKey });
   return {

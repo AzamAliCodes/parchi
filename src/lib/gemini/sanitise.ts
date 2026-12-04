@@ -84,6 +84,7 @@ export function sanitise(
   return { extraction, droppedBySafetyFilter: dropped };
 }
 
+/** True if the reading found anything clinical at all. */
 export function hasClinicalContent(extraction: Extraction): boolean {
   return (
     extraction.medications.length +

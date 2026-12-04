@@ -74,6 +74,7 @@ function added(file: PreparedFile, previewUrl: string): SessionDocument {
   };
 }
 
+/** The session state machine. Pure, so every transition is testable. */
 export function reducer(state: SessionState, action: Action): SessionState {
   switch (action.type) {
     case "added":

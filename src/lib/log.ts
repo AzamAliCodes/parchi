@@ -29,6 +29,7 @@ export interface LogFields {
 
 const FORBIDDEN_KEYS = new Set(["snippet", "filename", "name", "text", "extraction"]);
 
+/** Removes any clinical or identifying key, at any depth. */
 export function redact(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redact);
   if (typeof value !== "object" || value === null) return value;
@@ -43,6 +44,7 @@ const logger = pino({ base: null });
 
 export type LogLevel = "info" | "warn" | "error";
 
+/** Writes one structured log line with clinical content removed. */
 export function log(level: LogLevel, fields: LogFields): void {
   logger[level](redact(fields));
 }

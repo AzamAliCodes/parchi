@@ -3,6 +3,8 @@ import "server-only";
 import type {
   Citation,
   PatientHints,
+  ReconciledFact,
+  ReconciledLabResult,
   ReconciledMedication,
   ReconciledRecord,
   SourceDocument,
@@ -91,34 +93,69 @@ function flagText(medication: ReconciledMedication): string {
   return `Sources disagree on ${medication.displayName}. ${parts.join("; ")}`;
 }
 
-export function buildFhirBundle(
-  record: ReconciledRecord,
-  options: FhirOptions,
-): FhirBundle {
+const idOf = (url: string) => url.slice("urn:uuid:".length);
+
+/** Hands out identifiers in order and collects entries and their Provenance. */
+interface Writer {
+  readonly nextUrl: () => string;
+  readonly add: (make: (id: string) => FhirResource) => Ref;
+  readonly trace: (target: Ref, citations: readonly Citation[]) => Ref;
+  readonly body: Entry[];
+  readonly provenance: Entry[];
+  readonly documentRefs: Map<string, Ref>;
+}
+
+function createWriter(recorded: string, options: FhirOptions): Writer {
   let counter = 1;
-  const nextUrl = () => uuid((counter += 1));
-  const idOf = (url: string) => url.slice("urn:uuid:".length);
-  const at = record.generatedAt;
-  const compositionUrl = uuid(1);
   const body: Entry[] = [];
-
-  const add = (make: (id: string) => FhirResource): Ref => {
-    const fullUrl = nextUrl();
-    body.push({ fullUrl, resource: make(idOf(fullUrl)) });
-    return { reference: fullUrl };
+  const provenance: Entry[] = [];
+  const documentRefs = new Map<string, Ref>();
+  const nextUrl = () => uuid((counter += 1));
+  return {
+    nextUrl,
+    body,
+    provenance,
+    documentRefs,
+    add(make) {
+      const fullUrl = nextUrl();
+      body.push({ fullUrl, resource: make(idOf(fullUrl)) });
+      return { reference: fullUrl };
+    },
+    trace(target, citations) {
+      const fullUrl = nextUrl();
+      const models = [...new Set(citations.map((c) => options.modelFor(c.documentId)))];
+      provenance.push({
+        fullUrl,
+        resource: {
+          resourceType: "Provenance",
+          id: idOf(fullUrl),
+          target: [target],
+          recorded,
+          agent: [{ type: { text: "device" }, who: { display: agentName(models) } }],
+          entity: citations.map((c) => {
+            const what = documentRefs.get(c.documentId);
+            if (!what) throw new Error("Citation refers to no document.");
+            return { role: "source", what };
+          }),
+        },
+      });
+      return target;
+    },
   };
+}
 
-  const patientUrl = nextUrl();
-  const patient = patientResource(record.patientHints, idOf(patientUrl));
-  if (patient) body.push({ fullUrl: patientUrl, resource: patient });
-  const subject: Subject = patient
-    ? { reference: patientUrl }
-    : { display: "Patient not identified in the uploaded documents" };
+function addPatient(writer: Writer, hints: readonly PatientHints[]): Subject {
+  const fullUrl = writer.nextUrl();
+  const patient = patientResource(hints, idOf(fullUrl));
+  if (!patient) return { display: "Patient not identified in the uploaded documents" };
+  writer.body.push({ fullUrl, resource: patient });
+  return { reference: fullUrl };
+}
 
-  const documents = new Map<string, Ref>();
-  const documentEntries: Entry[] = record.documents.map((document) => {
-    const fullUrl = nextUrl();
-    documents.set(document.id, { reference: fullUrl });
+function documentEntries(writer: Writer, documents: readonly SourceDocument[]): Entry[] {
+  return documents.map((document) => {
+    const fullUrl = writer.nextUrl();
+    writer.documentRefs.set(document.id, { reference: fullUrl });
     return {
       fullUrl,
       resource: {
@@ -126,56 +163,34 @@ export function buildFhirBundle(
         id: idOf(fullUrl),
         status: "current",
         description: describeDocument(document),
+        // Metadata only: document bytes never leave the request they arrived in.
         content: [{ attachment: { contentType: document.mimeType } }],
       },
     };
   });
+}
 
-  const provenance: Entry[] = [];
-  const trace = (target: Ref, citations: readonly Citation[]) => {
-    const fullUrl = nextUrl();
-    const models = [...new Set(citations.map((c) => options.modelFor(c.documentId)))];
-    provenance.push({
-      fullUrl,
-      resource: {
-        resourceType: "Provenance",
-        id: idOf(fullUrl),
-        target: [target],
-        recorded: at,
-        agent: [
-          {
-            type: { text: "device" },
-            who: { display: agentName(models) },
-          },
-        ],
-        entity: citations.map((c) => {
-          const what = documents.get(c.documentId);
-          if (!what) throw new Error("Citation refers to no document.");
-          return { role: "source", what };
-        }),
-      },
-    });
-    return target;
-  };
-
+function addMedications(
+  writer: Writer,
+  medications: readonly ReconciledMedication[],
+  subject: Subject,
+): { statements: Ref[]; flags: Ref[] } {
   const flags: Ref[] = [];
-  const medications = record.medications.map((medication) => {
+  const statements = medications.map((medication) => {
     if (medication.verification === "contradicted") {
-      const flag = add((id) => ({
+      const flag = writer.add((id) => ({
         resourceType: "Flag",
         id,
         status: "active",
         code: { text: flagText(medication) },
         subject,
       }));
-      flags.push(
-        trace(
-          flag,
-          medication.disagreements.flatMap((d) => d.values.map((v) => v.citation)),
-        ),
+      const cited = medication.disagreements.flatMap((d) =>
+        d.values.map((v) => v.citation),
       );
+      flags.push(writer.trace(flag, cited));
     }
-    const ref = add((id) => ({
+    const ref = writer.add((id) => ({
       resourceType: "MedicationStatement",
       id,
       status: "unknown",
@@ -183,11 +198,18 @@ export function buildFhirBundle(
       subject,
       note: medicationNotes(medication),
     }));
-    return trace(ref, medication.citations);
+    return writer.trace(ref, medication.citations);
   });
+  return { statements, flags };
+}
 
-  const allergies = record.allergies.map((allergy) => {
-    const ref = add((id) => ({
+function addAllergies(
+  writer: Writer,
+  allergies: readonly ReconciledFact[],
+  subject: Subject,
+): Ref[] {
+  return allergies.map((allergy) => {
+    const ref = writer.add((id) => ({
       resourceType: "AllergyIntolerance",
       id,
       clinicalStatus: { coding: [{ system: ALLERGY_CLINICAL_SYSTEM, code: "active" }] },
@@ -198,11 +220,17 @@ export function buildFhirBundle(
       patient: subject,
       note: sourceNotes(allergy.citations),
     }));
-    return trace(ref, allergy.citations);
+    return writer.trace(ref, allergy.citations);
   });
+}
 
-  const conditions = record.conditions.map((condition) => {
-    const ref = add((id) => ({
+function addConditions(
+  writer: Writer,
+  conditions: readonly ReconciledFact[],
+  subject: Subject,
+): Ref[] {
+  return conditions.map((condition) => {
+    const ref = writer.add((id) => ({
       resourceType: "Condition",
       id,
       verificationStatus: {
@@ -212,11 +240,17 @@ export function buildFhirBundle(
       subject,
       note: sourceNotes(condition.citations),
     }));
-    return trace(ref, condition.citations);
+    return writer.trace(ref, condition.citations);
   });
+}
 
-  const observations = record.labResults.map((lab) => {
-    const ref = add((id) => ({
+function addObservations(
+  writer: Writer,
+  labs: readonly ReconciledLabResult[],
+  subject: Subject,
+): Ref[] {
+  return labs.map((lab) => {
+    const ref = writer.add((id) => ({
       resourceType: "Observation",
       id,
       status: "preliminary",
@@ -228,12 +262,32 @@ export function buildFhirBundle(
         : { referenceRange: [{ text: lab.referenceRangeAsWritten }] }),
       note: sourceNotes(lab.citations),
     }));
-    return trace(ref, lab.citations);
+    return writer.trace(ref, lab.citations);
   });
+}
 
-  const section = (title: string, entry: Ref[]) =>
-    entry.length === 0 ? [] : [{ title, entry }];
+const section = (title: string, entry: Ref[]) =>
+  entry.length === 0 ? [] : [{ title, entry }];
 
+/**
+ * Builds a FHIR R4 document bundle from a record. Every clinical resource gets a
+ * Provenance naming its source documents and the model that read them; nothing is marked
+ * confirmed, and the bundle is validated against its schema before it is returned.
+ */
+export function buildFhirBundle(
+  record: ReconciledRecord,
+  options: FhirOptions,
+): FhirBundle {
+  const at = record.generatedAt;
+  const writer = createWriter(at, options);
+  const subject = addPatient(writer, record.patientHints);
+  const documents = documentEntries(writer, record.documents);
+  const { statements, flags } = addMedications(writer, record.medications, subject);
+  const allergies = addAllergies(writer, record.allergies, subject);
+  const conditions = addConditions(writer, record.conditions, subject);
+  const observations = addObservations(writer, record.labResults, subject);
+
+  const compositionUrl = uuid(1);
   const composition: Entry = {
     fullUrl: compositionUrl,
     resource: {
@@ -246,12 +300,12 @@ export function buildFhirBundle(
       author: [{ display: "Parchi (AI extraction, not clinically reviewed)" }],
       title: "Patient-supplied history, AI-extracted",
       section: [
-        ...section("Medications", medications),
+        ...section("Medications", statements),
         ...section("Allergies", allergies),
         ...section("Conditions", conditions),
         ...section("Results", observations),
         ...section("Disagreements between sources", flags),
-        ...section("Source documents", [...documents.values()]),
+        ...section("Source documents", [...writer.documentRefs.values()]),
       ],
     },
   };
@@ -261,6 +315,6 @@ export function buildFhirBundle(
     identifier: { system: "urn:ietf:rfc:3986", value: uuid(0) },
     type: "document",
     timestamp: at,
-    entry: [composition, ...body, ...documentEntries, ...provenance],
+    entry: [composition, ...writer.body, ...documents, ...writer.provenance],
   });
 }

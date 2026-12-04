@@ -8,6 +8,7 @@ import { prepareFile } from "@/lib/intake/prepare";
 import { browserTools, renderTypedHistory } from "./browserTools";
 import { initialState, reducer } from "./session";
 
+/** Intake, reading and record state for one browser session. Nothing is persisted. */
 export function useSession() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const latest = useRef(state);

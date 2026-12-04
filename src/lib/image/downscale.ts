@@ -3,6 +3,7 @@
 export const MAX_EDGE = 1600;
 export const JPEG_QUALITY = 0.8;
 
+/** Dimensions with the longest edge capped at `maxEdge`. Never enlarges. */
 export function targetSize(width: number, height: number, maxEdge = MAX_EDGE) {
   const scale = Math.min(1, maxEdge / Math.max(width, height));
   return {
@@ -21,6 +22,7 @@ export interface CanvasPort<B extends Bitmap> {
   encode(bitmap: B, width: number, height: number, quality: number): Promise<Blob>;
 }
 
+/** Redraws an image at its target size, dropping its metadata. */
 export async function downscaleWith<B extends Bitmap>(
   port: CanvasPort<B>,
   source: Blob,

@@ -176,6 +176,16 @@ test("the whole flow completes by keyboard", async ({ page }) => {
   await download;
 });
 
+test("the first Tab offers a skip link to the main content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
+});
+
 test("the FHIR download is a Bundle", async ({ page }) => {
   await mockExtract(page);
   await addDocuments(page);
@@ -260,4 +270,6 @@ test("security headers are set", async ({ page }) => {
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["referrer-policy"]).toBe("no-referrer");
+  expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
 });

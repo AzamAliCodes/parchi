@@ -19,6 +19,7 @@ export interface RouteOptions {
   readonly appUrl: () => string | undefined;
 }
 
+/** A JSON response that is never cached and carries its request id. */
 export function json(
   body: unknown,
   status: number,
@@ -36,6 +37,7 @@ export function json(
   });
 }
 
+/** An error response in the shared shape, with fixed copy for its code. */
 export function errorResponse(
   code: AppErrorCode,
   status: number,
@@ -51,6 +53,7 @@ export function errorResponse(
   );
 }
 
+/** Runs a route behind the origin check and rate limit, mapping failures to codes. */
 export async function handle(
   options: RouteOptions,
   request: Request,

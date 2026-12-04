@@ -22,6 +22,9 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
   return (
     <html lang="en">
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <noscript>
           <p>Parchi requires JavaScript. Enable it and reload the page.</p>
         </noscript>

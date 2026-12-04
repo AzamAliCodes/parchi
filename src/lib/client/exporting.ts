@@ -9,6 +9,7 @@ export function recordJson(record: ReconciledRecord): string {
   );
 }
 
+/** Saves `data` as a JSON file in the browser. */
 export function downloadJson(filename: string, data: unknown): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: "application/fhir+json",

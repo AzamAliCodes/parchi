@@ -56,6 +56,7 @@ async function post<T>(
   };
 }
 
+/** Uploads one prepared document to be read. */
 export function requestExtraction(file: PreparedFile) {
   const form = new FormData();
   form.set("file", new File([file.blob], file.filename, { type: file.mimeType }));
@@ -64,6 +65,7 @@ export function requestExtraction(file: PreparedFile) {
   return post("/api/extract", { body: form }, ExtractSuccessSchema);
 }
 
+/** Sends the extractions to be reconciled into a record and FHIR bundle. */
 export function requestRecord(extractions: Extraction[], documents: DocumentMeta[]) {
   return post(
     "/api/reconcile",
